@@ -18,7 +18,7 @@
 14. Duplicate a cue and confirm the duplicate references the same source audio and plays correctly.
 15. Delete a non-active cue and use Undo; confirm it returns to its prior list position.
 16. Delete the currently active cue; confirm playback stops, then Undo and confirm it returns without autoplay.
-17. Reorder playback buttons only by dragging the handle. Confirm desktop and touch layouts both show sequence numbers, the placeholder only reacts to nearby cards, and surrounding cards move into the previewed order.
+17. Reorder playback buttons by dragging the handle, then by focusing the handle and pressing ArrowUp / ArrowDown. Confirm desktop and touch layouts both show sequence numbers, the placeholder only reacts to nearby cards, and surrounding cards move into the previewed order.
 18. Confirm the management controls remain keyboard reachable and do not trigger playback.
 19. Edit a ready cue and set Start/End with typed values such as `0:01.000` / `0:02.500`; confirm Save rejects an End before Start.
 20. In the editor, seek the preview and use “current position” for Start and End; confirm the saved values match.
@@ -32,7 +32,7 @@
 
 ## v0.5.0 Local Persistence checks
 
-28. Wait until the storage panel reports the board as saved, then reload the page and confirm audio assets and cues return in the same order and remain playable.
+28. Check the storage panel. If the browser supports persistent storage for this file, wait until the board is saved, then reload and confirm cues return in order and remain playable. If storage is unavailable, confirm session-only status and use a `.bkcue` backup. Repeat the persistence checks on a supported origin.
 29. Confirm cue names, Start/End, Loop, cue volume, Fade In/Out, and Master volume survive reload.
 30. Duplicate a cue, reload, and confirm both cues still share one stored audio asset rather than duplicating the Blob.
 31. Delete a middle cue, use Undo, reload, and confirm the prior order is preserved.
@@ -73,7 +73,7 @@
 
 1. Confirm the favicon and upper-left brand icon in `dist/index.html` use the same artwork from `assets/favicon.svg`.
 2. Open `dist/index.self-extract.html` directly.
-3. Confirm the loading screen disappears and Music Cue Pad v1.0.0 is restored.
+3. Confirm the loading screen disappears and Music Cue Pad opens. Verify the version in Help against `app.config.json`.
 4. Repeat the core playback and offline checks above.
 5. Confirm the Console contains no decompression or CSP error.
 6. Run `scripts/verify-self-extract.ps1`; it must verify the ASCII-only loader and byte-for-byte restoration of `dist/index.html`.
@@ -82,12 +82,17 @@
 
 For GitHub Pages, the initial page request is expected. After the HTML has loaded, clear the Network panel, enable offline mode, and repeat the complete cue playback flow. No audio or user data should be transmitted by the app.
 
-## Later-version additions
+## Find and preview cues (v1.1.0)
 
-When the corresponding features land, extend this checklist rather than claiming they are already verified:
-
-- v0.8.0: `.bkcue` backup and transactional restore (implemented).
-- v0.9.1: Single HTML Player Export, editable filename, size estimate/warning/limit, template-aligned header, drag-reorder refresh, and cue-editor refresh (implemented).
+1. Load several cues, including two with the same name. In the bottom player search by number and by part of a name. Check that results show their current numbers after reordering. Select a result, then check the target is visible above the player and focused, with playback, selection and Play next unchanged. Try this both before selecting a cue and while another cue plays.
+2. Repeat in Playback view. Test a full-width number, duplicate names, no results, a composing keyboard and Escape. Escape should close search without stopping audio. Confirm that only a separate play action triggers the cue.
+3. While a cue is playing, edit another. Enter Start 0:01 and End 0:04, reduce its volume, add half-second fades and enable Loop. Preview settings before saving. Check that playback pauses on the main board, the preview repeats only the edited range and the fades restart on each pass. Turning off Loop must allow the preview to finish.
+4. Preview the source from the cursor and confirm that it ignores the draft range, cue gain, fades and loop. At Master 0%, neither preview should be audible. Check an invalid range blocks settings preview without blocking the ability to locate a different point in the source.
+5. Stop or switch previews rapidly, close with Escape, reopen and cancel. No late sound should start. Confirm the original cue and the main playhead were not changed by auditioning. Save valid settings, reload and confirm main playback uses them.
+6. Compare the positions of neighboring buttons in Playback view before playback, while playing, while paused and when switching cues. Include a long title and a shortcut. Confirm the duration and countdown share the same space.
+7. With a valid WAV and a malformed WAV, attempt each kind of export. Expect an unavailable-audio message, not a 250 MiB warning, no download, and a playable good cue. Remove the failed cue and retry.
+8. On a 393 × 252 screen, open the exported player, reach and play the last cue, pause and stop it. No editor, search dialog, or external request should appear.
+9. Hold Enter while confirming a result and let the playing cue finish. The target should retain focus without starting. With a delayed play promise, tap Resume then Pause quickly and confirm playback stays paused at the same position.
 
 ## Audio Control regression checks
 
@@ -113,7 +118,7 @@ When the corresponding features land, extend this checklist rather than claiming
 
 ## v0.9.1 Player Export / UX checks
 
-1. Compare the app header with the current htmlapps-template: spacing, brand mark size, version badge, language/help controls, hover/active behavior, and sticky treatment must remain aligned. Confirm header meta is app-specific and the Fully local processing badge remains visible.
+1. Check both languages at 620px and 621px. Keep one Music Cue Pad heading, no version badge, and visible language and Help buttons. Only above 620px show the subtitle, local-processing badge, file-drop hints and informational footer. Tab from Help to the visible file picker without an invisible stop.
 2. With at least three cues, grab the desktop reorder handle and confirm the source card visibly lifts, a dashed insertion target shows exactly where it will land, and neighboring cards shift while the pointer moves. Drop and confirm the new order persists.
 3. Open Edit cue on desktop and 320/390 px mobile widths. Confirm grouped controls, text/time inputs, selects, help copy, scrolling, and sticky Cancel/Save actions remain readable with no horizontal overflow.
 4. Export a playback HTML from at least three audio files. Confirm the filename is editable, the `.html` suffix is separate, an approximate output size is shown, and export progress is visible.
@@ -131,13 +136,30 @@ When the corresponding features land, extend this checklist rather than claiming
 - Verify dragging either range handle moves preview position to the adjusted boundary.
 
 
-## v1.0.0 Stable release checks
+## Automated browser checks (development only)
 
-- Confirm the header and Help dialog show v1.0.0.
+Build both variants first. With Node.js, Playwright and its Chromium browser available (see `.github/workflows/preview.yml` for the pinned test environment), run from the repository root:
+
+```text
+node scripts/mobile-help.browser.cjs
+node scripts/music-export.browser.cjs
+node scripts/cue-jump.browser.cjs
+node scripts/edit-preview.browser.cjs
+```
+
+The first two are also run in PR validation. The other two exercise finding cues on a large board and measure the preview signal after Master volume using generated WAV audio. They do not verify speakers, microphones or physical mobile devices.
+
+## Stable release checks
+
+- Open the final **About this app** disclosure in Help with Enter. Check version against `app.config.json`, build time in UTC, and the full MIT text against `LICENSE`. Scroll to the last line at 393 × 252. Test Escape, Close and backdrop dismissal; the page behind Help must not scroll.
+- Add a cue and scroll to the end on desktop. Check that the version, MIT notice and repository link clear the fixed player.
+- Edit a cue name without saving. Toggle Loop and both preview controls with Space and clear End and the shortcut with Enter. Check the editor stays open, the draft survives and Save persists it.
+- Assign a shortcut, enter Playback view and use the key. Verify shortcut badges do not cover the duration, countdown or title. At 320 × 480, 393 × 252 and 480 × 320 check that the title and Stop remain visible, and that Fullscreen, Keep Screen On and hold-to-edit controls do not overlap the status.
 - Confirm the supplied favicon SVG matches the header icon and embedded favicon.
 - Confirm playback-range handles stay synchronized with Start/End fields.
 - Confirm drag reorder keeps visible numbering consistent before and after drop.
 - Confirm `.bkcue` export/import round-trips an editable board without changing audio references.
 - Confirm playback HTML export opens as a standalone playback-only board with no runtime network request.
 - Confirm Japanese/English UI, desktop/mobile layouts, Playback view, keyboard controls, and error/empty states.
+- Unpack the release ZIP. Check all local links in both READMEs, including screenshots and the contribution guide. Verify both HTML files and the ZIP against `SHA256SUMS.txt`.
 - Confirm `connect-src 'none'`, no remote runtime assets, and no unresolved build placeholders.

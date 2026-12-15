@@ -1,6 +1,6 @@
 # Music Cue Pad Roadmap
 
-Current implementation: **v1.0.0 — Stable**
+Current implementation: **v1.1.0**
 
 The authoritative behavior contract is `APP_SPEC.md`. This file is the condensed development sequence.
 
@@ -17,6 +17,7 @@ The authoritative behavior contract is `APP_SPEC.md`. This file is the condensed
 | **v0.9.1** | **Release Candidate + Player Export / UX refresh** | **Standalone playback HTML export, template-aligned header, live-reflow drag reorder, cue-editor polish, full regression.** |
 | **v0.9.2** | **Release Candidate polish** | **Final icon/favicon and two-handle playback-range trimming in the cue preview, synchronized with time fields.** |
 | **v1.0.0** | **Stable** | **Initial stable release after final regression, documentation, screenshot, standalone, backup, and Player Export checks.** |
+| v1.1.0 | Playback and rehearsal | Find a cue without playing it, preview unsaved settings, and keep playback controls stable on smaller screens. |
 
 ## Player Export status
 

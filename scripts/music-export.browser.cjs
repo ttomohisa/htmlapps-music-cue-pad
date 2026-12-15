@@ -84,9 +84,95 @@ async function assertScrollReachesLastContent(page, selector, label) {
     };
   }, selector);
   assert.equal(measured.visible, true, label + ': transport visible');
-  assert.ok(measured.playerHeight > 120, label + ': transport measurable');
+  assert.ok(measured.playerHeight >= 88 && measured.playerHeight <= 170, label + ': compact active transport ' + JSON.stringify(measured));
   assert.ok(measured.padding >= measured.playerHeight + 24, label + ': clearance follows actual transport height ' + JSON.stringify(measured));
   assert.ok(measured.targetBottom <= measured.playerTop - 16, label + ': last content not covered by fixed player ' + JSON.stringify(measured));
+}
+
+// Document coordinates ignore deliberate focus/viewport scrolling. The cue,
+// its time slot and shortcut must remain where the operator expects them.
+async function livePositions(page) {
+  return page.evaluate(() => {
+    const elements = document.querySelectorAll('#cueGrid .cue-play, #cueGrid .cue-live-remaining, #cueGrid .shortcut-badge');
+    return [...elements].map(el => {
+      const { left, top, width, height } = el.getBoundingClientRect();
+      return [left, top + scrollY, width, height].map(Math.round);
+    });
+  });
+}
+
+async function assertCompactControls(page, selector, label) {
+  const controls = await page.locator(selector).evaluateAll(buttons => buttons.map(button => {
+    const { top, right, bottom, left, width, height } = button.getBoundingClientRect();
+    return { id: button.id, top, right, bottom, left, width, height, overflow: button.scrollWidth - button.clientWidth };
+  }));
+  const { width, height } = page.viewportSize();
+  assert.ok(controls.length >= 4, label + ': all transport actions present');
+  for (const control of controls) {
+    assert.ok(control.width >= 44 && control.height >= 44 && control.overflow <= 1, label + ': control fits ' + JSON.stringify(control));
+    assert.ok(control.left >= 0 && control.right <= width + 1 && control.top >= 0 && control.bottom <= height + 1, label + ': control in view ' + JSON.stringify(control));
+    assert.ok(Math.abs(control.top - controls[0].top) <= 1, label + ': transport actions share a row');
+  }
+}
+
+async function checkLiveControls(page, label) {
+  const original = page.viewportSize();
+  const shortcut = page.locator('.cue-card').first().locator('.shortcut-badge');
+  await shortcut.waitFor();
+  const overlap = (el, selector) => {
+    const key = el.getBoundingClientRect();
+    const text = el.closest('.cue-play').querySelector(selector).getBoundingClientRect();
+    return Math.min(key.right, text.right) > Math.max(key.left, text.left)
+      && Math.min(key.bottom, text.bottom) > Math.max(key.top, text.top);
+  };
+  assert.equal(await shortcut.evaluate(overlap, '.cue-bottom span:last-child'), false, label + ': shortcut clears file size');
+  for (const [width, height] of [[1360, 900], [393, 852], [320, 480], [320, 252], [393, 252], [480, 320], [568, 320], [844, 390], [861, 600]]) {
+    await page.setViewportSize({width, height});
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    const size = label + ' Live ' + width + 'x' + height;
+    const before = await livePositions(page);
+    await page.keyboard.press('n');
+    await page.locator('.cue-card.is-active .shortcut-badge').waitFor();
+    await page.locator('#fadeStopButton:enabled').waitFor();
+    assert.deepEqual(await livePositions(page), before, size + ': starting a cue keeps positions stable');
+    await page.locator('#timelineSlider').evaluate(el => {
+      el.value = String(Number(el.max) - 7);
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await page.locator('.cue-card.is-ending-soon').waitFor();
+    assert.deepEqual(await livePositions(page), before, size + ': ending warning keeps positions stable');
+    await assertCompactControls(page, '.player-actions button', size);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), size + ': Live width');
+    assert.equal(await shortcut.evaluate(overlap, '.cue-live-remaining strong'), false, size + ': shortcut clears countdown');
+    assert.ok(await page.locator('.cue-card.is-active .cue-name').evaluate(el => el.clientWidth > 0), size + ': cue name visible');
+    assert.ok(await page.locator('#nowName').evaluate(el => el.clientWidth >= 80), size + ': selected name visible');
+    assert.ok(await page.locator('#stopButton').evaluate(el => {
+      const r = el.getBoundingClientRect();
+      const player = el.closest('#playerBar');
+      const top = player.getBoundingClientRect().top;
+      return r.top >= top && r.bottom <= innerHeight && r.height >= 40 && r.width >= 40
+        && player.scrollWidth <= player.clientWidth + 1;
+    }), size + ': Stop is fully reachable without scrolling');
+    await page.keyboard.press('n');
+    await page.waitForFunction(() => document.querySelector('.cue-card .cue-play').getAttribute('aria-pressed') === 'false');
+    assert.deepEqual(await livePositions(page), before, size + ': pausing keeps positions stable');
+    await page.locator('#nextCueButton').click();
+    await page.locator('#fadeStopButton:enabled').waitFor();
+    assert.deepEqual(await livePositions(page), before, size + ': moving to a cue without a shortcut keeps positions stable');
+    if ((width === 320 && height === 252) || width === 861) {
+      await page.keyboard.press('n');
+      await page.locator('.cue-card.is-active .shortcut-badge').waitFor();
+      await page.locator('#fadeStopButton').click();
+      await page.locator('#fadeStopButton:disabled').waitFor();
+      assert.deepEqual(await livePositions(page), before, size + ': manual fade keeps positions stable');
+      assert.equal(await shortcut.evaluate(overlap, '.cue-state'), false, size + ': shortcut clears fade status');
+      assert.ok(await page.locator('#nowName').evaluate(el => el.clientWidth >= 80), size + ': cue title visible during fade');
+    }
+    await page.locator('#stopButton').click();
+    assert.deepEqual(await livePositions(page), before, size + ': stop keeps positions stable');
+  }
+  await page.setViewportSize(original);
+  await page.locator('#stopButton').click();
 }
 
 async function main() {
@@ -152,6 +238,11 @@ async function main() {
             assert.equal(await page.locator('#exportBackupButton').isEnabled(), true, label + ': backup re-enabled after reset and re-import');
           }
 
+          if (width <= 360) {
+            await assertCompactControls(page, '.player-actions button', label + ': idle');
+            assert.ok((await page.locator('#playerBar').boundingBox()).height <= 110, label + ': compact idle transport');
+            assert.ok(await page.locator('#nextCueName').isVisible(), label + ': first cue remains identifiable');
+          }
           const drop = page.locator('#dropZone');
           assert.ok(await drop.evaluate(el => el.classList.contains('is-compact')), label + ': compact drop after import');
           assert.match(await drop.locator('.drop-title').innerText(), language === 'ja' ? /3曲を追加済み/ : /3 tracks added/, label);
@@ -168,7 +259,8 @@ async function main() {
                 return [...range.getClientRects()].length === 1 && el.scrollWidth <= el.clientWidth + 1;
               }), label + ': one-line backup button');
             }
-            assert.equal(await page.locator('.backup-note').innerText(), language === 'ja' ? '.bkcue はMusic Cue Pad用のZIPコンテナです。' : '.bkcue is a ZIP container for Music Cue Pad.', label + ': unnecessary backup sentence removed');
+            assert.match(await page.locator('.backup-copy p').innerText(), /\.bkcue/, label + ': transfer format remains visible');
+            assert.equal(await page.locator('.backup-note').count(), 0, label + ': no ZIP implementation note');
           }
           await drop.focus();
           assert.equal(await drop.isEnabled(), true, label + ': still a file picker');
@@ -176,6 +268,21 @@ async function main() {
           // Keyboard-captured shortcuts are optional; add one to exercise reserved footer height.
           await page.locator('.cue-card').first().locator('.cue-tool-button').nth(1).focus();
           await page.keyboard.press('Enter');
+          // Native keyboard clicks report (0,0), outside the dialog's geometry.
+          // They must still activate the control without discarding the draft.
+          const nameField = page.locator('#cueNameInput');
+          const oldName = await nameField.inputValue();
+          await nameField.fill('Draft title');
+          const loop = page.locator('#cueLoopInput');
+          for (const [selector, key] of [['#cueLoopInput', 'Space'], ['#clearCueEndButton', 'Enter'], ['#clearShortcutButton', 'Enter']]) {
+            await page.locator(selector).focus();
+            await page.keyboard.press(key);
+            assert.ok(await page.locator('#cueEditDialog').isVisible(), label + ': keyboard action keeps editor open: ' + selector);
+            assert.equal(await nameField.inputValue(), 'Draft title', label + ': draft preserved');
+          }
+          assert.equal(await loop.isChecked(), true, label + ': Space changed the Loop setting');
+          await loop.uncheck();
+          await nameField.fill(oldName);
           await page.locator('#cueShortcutInput').focus();
           await page.keyboard.press('n');
           await page.locator('#saveCueEditButton').click();
@@ -221,6 +328,7 @@ async function main() {
             await page.locator('#enterLiveModeButton').click();
             await page.waitForFunction(() => document.body.classList.contains('live-mode'));
             await assertScrollReachesLastContent(page, '#cueGrid .cue-card:last-child', label + ': live mode');
+            if (width === 320) await checkLiveControls(page, label);
             await page.locator('#exitLiveModeButton').focus();
             await page.keyboard.down('Enter');
             await page.waitForFunction(() => !document.body.classList.contains('live-mode'));
@@ -286,6 +394,20 @@ async function main() {
           assert.ok(await playerPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth), label + ': no exported horizontal scroll');
 
           await playerPage.screenshot({path: path.join(output, 'player-' + language + '-' + width + '.png'), fullPage: true});
+          if (width === 320) {
+            for (const shortWidth of [320, 393]) {
+              await playerPage.setViewportSize({ width: shortWidth, height: 252 });
+              await assertCompactControls(playerPage, '.actions button', label + ' exported ' + shortWidth);
+              for (const card of [exportedFirst, playerPage.locator('.grid .cue button').last()]) {
+                assert.ok(await card.evaluate(el => {
+                  el.scrollIntoView({ block: 'center', behavior: 'instant' });
+                  const r = el.getBoundingClientRect();
+                  const y = (Math.max(0, r.top) + Math.min(r.bottom, document.querySelector('#player').getBoundingClientRect().top)) / 2;
+                  return y >= 22 && el.contains(document.elementFromPoint(r.left + r.width / 2, y));
+                }), label + ' exported ' + shortWidth + ': cue remains tappable above player');
+              }
+            }
+          }
           await playerPage.close();
           if (language === 'ja' && width === 360) {
             // Real file roundtrip, not only manifest/CRC unit tests. Confirm the

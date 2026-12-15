@@ -263,7 +263,7 @@ if (-not $webrtcReadyText.Contains("options.requireReadyChannelOpen!==false&&(!r
 
 
 # Playback behavior regression tests (Node.js is a development-only requirement).
-& node --test (Join-Path $Root "tests/next-cue.test.cjs") (Join-Path $Root "tests/exported-player.test.cjs") (Join-Path $Root "tests/cue-reorder.test.cjs") (Join-Path $Root "tests/header.test.cjs") (Join-Path $Root "tests/modal-scroll-contract.test.cjs") (Join-Path $Root "tests/player-scroll-contract.test.cjs") (Join-Path $Root "tests/export-focus.test.cjs") (Join-Path $Root "tests/cue-integrity.test.cjs") (Join-Path $Root "tests/cue-confirm-delete.test.cjs") (Join-Path $Root "tests/backup-availability.test.cjs") (Join-Path $Root "tests/persistence-audio-races.test.cjs")
+& node --test (Join-Path $Root "tests/next-cue.test.cjs") (Join-Path $Root "tests/cue-jump.test.cjs") (Join-Path $Root "tests/exported-player.test.cjs") (Join-Path $Root "tests/cue-reorder.test.cjs") (Join-Path $Root "tests/header.test.cjs") (Join-Path $Root "tests/modal-scroll-contract.test.cjs") (Join-Path $Root "tests/player-scroll-contract.test.cjs") (Join-Path $Root "tests/export-focus.test.cjs") (Join-Path $Root "tests/cue-integrity.test.cjs") (Join-Path $Root "tests/cue-confirm-delete.test.cjs") (Join-Path $Root "tests/backup-availability.test.cjs") (Join-Path $Root "tests/persistence-audio-races.test.cjs")
 if ($LASTEXITCODE -ne 0) { throw "Playback regression tests failed." }
 
 # Release synchronization and pre-build drift regression tests (isolated temporary copies).
@@ -301,6 +301,16 @@ try {
   Expand-Archive -LiteralPath (Join-Path $releaseProbeRoot "$base.zip") -DestinationPath $expanded -Force
   foreach ($file in @("$base.html", "$base.self-extract.html", "README.md", "README.ja.md", "LICENSE", "THIRD_PARTY_NOTICES.md")) {
     if (-not (Test-Path -LiteralPath (Join-Path $expanded $file))) { throw "Release ZIP is missing $file" }
+  }
+  # Check the links actually shipped, including each localized README screenshot.
+  foreach ($readme in @("README.md", "README.ja.md")) {
+    $markdown = Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $expanded $readme)
+    foreach ($link in [regex]::Matches($markdown, '\]\((?![a-zA-Z]+:|#)([^)#\s]+)')) {
+      $target = $link.Groups[1].Value
+      if (-not (Test-Path -LiteralPath (Join-Path $expanded $target) -PathType Leaf)) {
+        throw "Release ZIP has a broken link in ${readme}: $target"
+      }
+    }
   }
 } finally {
   Remove-Item -LiteralPath $releaseProbeRoot -Recurse -Force -ErrorAction SilentlyContinue

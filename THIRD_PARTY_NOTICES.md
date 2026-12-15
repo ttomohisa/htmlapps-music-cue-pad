@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-Music Cue Pad v0.4.0 contains no bundled third-party runtime library code.
+Music Cue Pad contains no bundled third-party runtime library code.
 
 Browser APIs and system fonts are used directly. The GitHub Actions workflows reference their respective GitHub-maintained actions under the terms published by those projects.
 

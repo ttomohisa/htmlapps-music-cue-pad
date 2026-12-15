@@ -6,6 +6,7 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright');
 const buildSelector = 'details.build-details';
+const version = require('../app.config.json').version;
 
 async function main() {
   const results = path.resolve(__dirname, '..', 'test-results', 'mobile-help');
@@ -39,9 +40,22 @@ async function main() {
             assert.equal(await page.locator('footer').isVisible(), width > 620, label);
 
             assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), label + ': page width');
-            const titleSize = await page.locator('#heroTitle').evaluate(el => getComputedStyle(el).fontSize);
+            assert.equal(await page.locator('#heroTitle, #versionBadge').count(), 0, label + ': no duplicate heading or version badge');
+            const heading = page.getByRole('heading', { level: 1 });
+            assert.equal(await heading.innerText(), 'Music Cue Pad', label);
+            assert.ok(await heading.evaluate(el => el.scrollWidth <= el.clientWidth + 1), label + ': full name fits');
+            assert.equal(await page.locator('#footerVersion').textContent(), 'v' + version, label);
+            assert.equal(await page.locator('#dropZone .drop-title').isVisible(), width > 620, label + ': desktop drop hint');
+            assert.ok(await page.locator('#dropZone .drop-cta').isVisible(), label + ': file picker');
+            await page.locator('#dropZone:enabled').waitFor();
+            await page.locator('#helpButton').focus();
+            await page.keyboard.press('Tab');
+            assert.equal(await page.evaluate(() => document.activeElement.id), 'dropZone', label + ': picker is a single visible Tab stop');
+            if (width <= 620) assert.ok(await page.locator('.header-actions button').evaluateAll(buttons =>
+              buttons.every(button => button.offsetWidth >= 44 && button.offsetHeight >= 44)), label + ': mobile header targets');
+            const titleSize = await heading.evaluate(el => getComputedStyle(el).fontSize);
             await page.locator('#languageButton').click();
-            assert.equal(await page.locator('#heroTitle').evaluate(el => getComputedStyle(el).fontSize), titleSize, label + ': same title size after language change');
+            assert.equal(await heading.evaluate(el => getComputedStyle(el).fontSize), titleSize, label + ': same title size after language change');
             await page.locator('#languageButton').click();
 
             if (file === 'dist/index.html' && [320, 360, 393].includes(width)) {
@@ -59,6 +73,7 @@ async function main() {
               const compactHeight = await drop.evaluate(el => el.getBoundingClientRect().height);
               assert.ok(compactHeight < initialHeight && compactHeight <= 95, label + ': compact import target');
               assert.equal(await drop.isEnabled(), true, label + ': compact target enabled');
+              assert.ok(await drop.locator('.drop-title').isVisible(), label + ': compact track count visible');
 
               assert.ok(await page.locator('.master-volume').evaluate(el => {
                 const outer = el.getBoundingClientRect();
@@ -107,18 +122,19 @@ async function main() {
             assert.ok(await body.evaluate(el => el.lastElementChild.matches('details.build-details')), label);
             assert.equal(await page.locator(buildSelector).count(), 1, label);
             assert.equal(await page.locator(buildSelector).isVisible(), true, label);
-            for (const id of ['buildVersion', 'builtAt', 'dependencyCount']) assert.equal(await page.locator('#' + id).count(), 1, label);
+            assert.equal(await body.locator('.drop-hint').isVisible(), width > 620, label + ': device-specific Help');
+            for (const id of ['buildVersion', 'builtAt', 'appLicenseText']) assert.equal(await page.locator('#' + id).count(), 1, label);
 
             {
-              const summary = page.locator(buildSelector).locator('summary');
+              const summary = page.locator(buildSelector + ' > summary');
               await summary.focus();
               await page.keyboard.press('Enter');
               assert.equal(await page.locator(buildSelector).getAttribute('open'), '', label);
-              assert.notEqual(await page.locator('#buildVersion').innerText(), '—', label);
-              assert.notEqual(await page.locator('#builtAt').innerText(), '—', label);
+              assert.equal(await page.locator('#buildVersion').textContent(), version, label);
+              assert.match(await page.locator('#builtAt').textContent(), /^\d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC$/, label);
             }
             await body.evaluate(el => { el.scrollTop = el.scrollHeight; });
-            const finalItem = page.locator('#dependencyCount');
+            const finalItem = body.locator('.license-details > summary');
             const finalBox = await finalItem.boundingBox(), bodyBox = await body.boundingBox();
             assert.ok(finalBox && bodyBox && finalBox.y >= 0 && finalBox.y + finalBox.height <= height && finalBox.y >= bodyBox.y - 1 && finalBox.y + finalBox.height <= bodyBox.y + bodyBox.height + 1, label + ': final Help item reachable');
             assert.ok(await body.evaluate(el => el.scrollWidth <= el.clientWidth + 1), label + ': Help width');
@@ -127,6 +143,19 @@ async function main() {
             if (file === 'dist/index.html' && [1360, 320].includes(width)) {
               await page.screenshot({ path: path.join(results, `help-${language}-${width}.png`) });
             }
+            await finalItem.focus();
+            await page.keyboard.press('Enter');
+            assert.ok(await body.locator('#appLicenseText').isVisible(), label + ': license expands without dismissing Help');
+            assert.ok(await body.evaluate(el => {
+              el.scrollTop = el.scrollHeight;
+              const range = document.createRange();
+              range.selectNodeContents(el.querySelector('#appLicenseText'));
+              // The license can be taller than the panel. Its last line must still be reachable.
+              const lastLine = Array.from(range.getClientRects()).at(-1);
+              const box = el.getBoundingClientRect();
+              return lastLine && lastLine.top >= box.top - 1 && lastLine.bottom <= box.bottom + 1
+                && el.scrollWidth <= el.clientWidth + 1;
+            }), label + ': final license line reachable');
             const beforeScroll = await page.evaluate(() => scrollY);
             await page.mouse.move(2, Math.floor(height / 2));
             await page.mouse.wheel(0, 400);
@@ -149,6 +178,12 @@ async function main() {
               wav.writeUInt16LE(2, 32); wav.writeUInt16LE(16, 34); wav.write('data', 36); wav.writeUInt32LE(1600, 40);
               await page.locator('#audioInput').setInputFiles({name:'layout-silence.wav',mimeType:'audio/wav',buffer:wav});
               await page.locator('#enterLiveModeButton:not([disabled])').waitFor();
+              await page.waitForFunction(() => {
+                // Scroll after each layout update, including the new player's measured bottom padding.
+                window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+                const link = document.querySelector('footer a').getBoundingClientRect();
+                return link.bottom <= document.querySelector('#playerBar').getBoundingClientRect().top && link.top >= document.querySelector('header').getBoundingClientRect().bottom;
+              }, null, { timeout: 3000 });
               await page.locator('#enterLiveModeButton').click();
               assert.ok(await page.locator('body').evaluate(el => el.classList.contains('live-mode')), label);
               assert.equal(await page.locator(buildSelector).evaluate(el => getComputedStyle(el).display), 'none', label + ': Live Mode build hiding preserved');
