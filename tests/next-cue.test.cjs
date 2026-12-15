@@ -25,9 +25,9 @@ function fixture(count=3) {
  const state={cues:Array.from({length:count},(_,i)=>({id:`c${i}`,assetId:`a${i}`,name:`Cue ${i+1}`,order:i,startTime:2,endTime:8,volume:.6,fadeIn:1,fadeOut:1,loop:false})),assets:new Map(),activeCueId:null,playback:'idle',masterVolume:1};
  state.cues.forEach(c=>state.assets.set(c.assetId,{id:c.assetId,status:'ready',duration:10,url:`blob:${c.assetId}`}));
  const $=key=>{if(!elements.has(key))elements.set(key,element());return elements.get(key)};
- const context={persistenceGeneration:0,state,primaryAudio:audio,editPreviewAudio:new AudioStub(),playbackGeneration:0,playbackRequested:false,playbackAbortController:null,playbackBoundaryFrame:0,AbortController,DOMException,Number,Math,Map,Set,Promise,CSS:{escape:x=>x},document:{body:element(),querySelectorAll:()=>[]},$,cueGrid:element(),playerBar:$('#playerBar'),pauseResumeButton:$('#pauseResumeButton'),timelineSlider:$('#timelineSlider'),nextCueButton:$('#nextCueButton'),cancelManualFade(){},ensureAudioGraph:async()=>{},applyAutomaticGain(){},renderLiveModeUi(){},updatePlayerClearance(){},translate:(k,v={})=>k+(v.name?':'+v.name:''),formatCueClock:String,isEndingSoon:()=>false,updateCueCount(){},enqueuePersistence(){},putAllCueMetadata(){},deleteCueRecord(){},scheduleOrphanCleanup(){},makeId:()=>`copy${state.cues.length}`,showToast:(text,options)=>context.toast={text,options},requestAnimationFrame:fn=>{frames.set(++frameId,fn);return frameId},cancelAnimationFrame:id=>frames.delete(id)};
+ const context={editPreview:null,previewGainNode:null,previewPosition:0,updatePreviewUi(){},persistenceGeneration:0,state,primaryAudio:audio,editPreviewAudio:new AudioStub(),playbackGeneration:0,playbackRequested:false,playbackAbortController:null,playbackBoundaryFrame:0,AbortController,DOMException,Number,Math,Map,Set,Promise,CSS:{escape:x=>x},document:{body:element(),querySelectorAll:()=>[]},$,cueGrid:element(),playerBar:$('#playerBar'),pauseResumeButton:$('#pauseResumeButton'),timelineSlider:$('#timelineSlider'),nextCueButton:$('#nextCueButton'),cancelManualFade(){},ensureAudioGraph:async()=>{},applyAutomaticGain(){},renderLiveModeUi(){},updatePlayerClearance(){},translate:(k,v={})=>k+(v.name?':'+v.name:''),formatCueClock:String,isEndingSoon:()=>false,updateCueCount(){},enqueuePersistence(){},putAllCueMetadata(){},deleteCueRecord(){},scheduleOrphanCleanup(){},makeId:()=>`copy${state.cues.length}`,showToast:(text,options)=>context.toast={text,options},requestAnimationFrame:fn=>{frames.set(++frameId,fn);return frameId},cancelAnimationFrame:id=>frames.delete(id)};
  vm.createContext(context);
- const names=['cueForId','activeCue','activeAsset','cueStartTime','cueEndTime','cueDuration','cueIndex','reindexCues','nextCue','renderNextCue','playNextCue','invalidatePlayback','isCurrentPlayback','clearPlaybackSelection','waitForMetadata','stopBoundaryMonitor','monitorPlaybackBoundary','preparePrimaryCue','handleCuePress','resumePlayback','pausePlayback','stopPlayback','duplicateCue','deleteCue','moveCue','reorderCue','renderPlayer'];
+ const names=['cueForId','activeCue','activeAsset','cueStartTime','cueEndTime','cueDuration','cueIndex','reindexCues','nextCue','renderNextCue','playNextCue','invalidatePlayback','isCurrentPlayback','clearPlaybackSelection','stopEditPreview','applyEditPreviewGain','waitForMetadata','stopBoundaryMonitor','monitorPlaybackBoundary','preparePrimaryCue','handleCuePress','resumePlayback','pausePlayback','stopPlayback','duplicateCue','deleteCue','moveCue','reorderCue','renderPlayer'];
  vm.runInContext(names.map(fn).join('\n'),context);
  context.renderCues=()=>context.renderPlayer();
  const events=source.slice(source.indexOf("      primaryAudio.addEventListener('play'"),source.indexOf("\n\n\n      cueGrid.addEventListener('keydown'"));
@@ -185,25 +185,203 @@ test('focused native cue buttons keep native Space activation', () => {
 });
 
 
-test('cue edit preview cancels main playback even when audio.play is pending', async () => {
-  const h = fixture(), pendingPlay = deferred();
-  h.audio.pending.push(pendingPlay);
-  const pending = h.handleCuePress('c0');
-  await h.flush();
-  assert.equal(h.playbackRequested, true);
-  assert.equal(h.state.playback, 'stopped', 'main media intent still pending');
-  h.previewPlayButton = { handler: null, addEventListener(name, handler) { if (name === 'click') this.handler = handler; } };
-  h.updatePreviewUi = () => {};
-  const start = source.indexOf("      previewPlayButton.addEventListener('click', async () => {");
+function attachPreview(h) {
+  const cue = h.state.cues[1], asset = h.state.assets.get(cue.assetId);
+  const values = { cue, asset, rangeValid: true, start: 3, end: 5, volume: .5, fadeIn: .5, fadeOut: .5, loop: false };
+  const preview = h.editPreviewAudio;
+  h.state.editingCueId = cue.id;
+  preview.src = asset.url;
+  const button = () => ({ addEventListener(key, listener) { this[key] = listener; } });
+  Object.assign(h, {
+    values, preview, cueEditDialog: { open: true }, previewPlayButton: button(), previewSettingsButton: button(),
+    previewRange: {}, cueEditValidation: {}, previewPosition: .75, previewGainNode: null, masterGainNode: null,
+    cueEditValues: () => values, updatePreviewUi() {}, masterVolumeSlider: {}, formatPreciseTime: String,
+  });
+  const names = ['cueVolume', 'fadeFactor', 'setMasterVolume', 'editPreviewCue', 'isCurrentPreview', 'syncEditPreview',
+    'startEditPreview', 'playPreviewPass', 'checkEditPreview', 'failEditPreview', 'setPreviewPosition'];
+  vm.runInContext(names.map(fn).join('\n'), h);
+  const start = source.indexOf("      previewPlayButton.addEventListener('click'");
   const end = source.indexOf("\n      previewRange.addEventListener", start);
-  assert.ok(start >= 0 && end > start, 'preview handler exists');
+  assert.ok(start >= 0 && end > start, 'preview controls exist');
   vm.runInContext(source.slice(start, end), h);
-  await h.previewPlayButton.handler();
-  assert.equal(h.state.playback, 'paused', 'main player canceled before preview');
-  assert.equal(h.audio.paused, true);
-  assert.equal(h.editPreviewAudio.plays.length, 1);
-  pendingPlay.resolve();
-  await pending;
-  assert.equal(h.state.playback, 'paused', 'late main play completion remains canceled');
-  assert.equal(h.audio.paused, true);
+  const media = source.indexOf("      editPreviewAudio.addEventListener('timeupdate'");
+  const afterMedia = source.indexOf("\n      $('#saveCueEditButton')", media);
+  assert.ok(media >= 0 && afterMedia > media, 'preview media events exist');
+  vm.runInContext(source.slice(media, afterMedia), h);
+  return h;
+}
+
+for (const status of ['stopped', 'paused', 'ended']) {
+  test('both previews cancel pending main play from ' + status + ' without seeking or resuming it', async () => {
+    for (const button of ['previewPlayButton', 'previewSettingsButton']) {
+      const h = attachPreview(fixture()), pendingPlay = deferred();
+      h.state.activeCueId = 'c0';
+      h.state.playback = status;
+      h.audio.currentTime = 4.125;
+      h.audio.pending.push(pendingPlay);
+      const pending = h.handleCuePress('c0');
+      await h.flush();
+      assert.equal(h.playbackRequested, true);
+      const position = h.audio.currentTime;
+      await h[button].click();
+      assert.equal(h.state.playback, 'paused');
+      assert.equal(h.audio.paused, true);
+      assert.equal(h.preview.plays.length, 1);
+      pendingPlay.resolve();
+      await pending;
+      h.stopEditPreview();
+      assert.equal(h.state.playback, 'paused');
+      assert.equal(h.audio.paused, true);
+      assert.equal(h.audio.currentTime, position);
+      assert.equal(h.state.activeCueId, 'c0');
+    }
+  });
+}
+
+test('source preview respects Master alone, including zero, and can seek past a draft End', async () => {
+  const h = attachPreview(fixture());
+  h.values.rangeValid = false;
+  h.state.masterVolume = 0;
+  await h.previewPlayButton.click();
+  assert.equal(h.preview.currentTime, .75);
+  assert.equal(h.preview.muted, true);
+  h.setMasterVolume(.4, { persist: false });
+  h.setPreviewPosition(6);
+  h.preview.fire('timeupdate');
+  assert.equal(h.preview.muted, false);
+  assert.equal(h.preview.volume, .4);
+  assert.equal(h.preview.currentTime, 6);
+  await h.previewPlayButton.click();
+  assert.equal(h.preview.paused, true);
+  await h.previewSettingsButton.click();
+  assert.equal(h.preview.plays.length, 1, 'invalid range cannot start settings preview');
 });
+
+test('settings preview applies the unsaved range, volume, fades and loop without touching the board', async () => {
+  const h = attachPreview(fixture());
+  const before = JSON.stringify(h.state.cues);
+  h.state.masterVolume = .6;
+  await h.previewSettingsButton.click();
+  assert.equal(h.preview.currentTime, 3);
+  for (const [time, gain] of [[3,0],[3.25,.15],[4,.30],[4.75,.15]]) {
+    h.preview.currentTime = time;
+    h.preview.fire('timeupdate');
+    assert.equal(h.preview.volume, gain);
+  }
+  h.values.loop = true;
+  h.values.volume = .25;
+  h.syncEditPreview(h.values);
+  h.preview.currentTime = 5;
+  h.preview.fire('timeupdate');
+  assert.equal(h.preview.currentTime, 3);
+  assert.equal(h.preview.volume, 0, 'fresh fade at loop boundary');
+  h.preview.currentTime = 4;
+  h.preview.fire('timeupdate');
+  assert.equal(h.preview.volume, .15);
+  h.values.loop = false;
+  h.syncEditPreview(h.values);
+  h.preview.currentTime = 5;
+  h.preview.fire('timeupdate');
+  assert.equal(h.preview.paused, true);
+  assert.equal(h.editPreview, null);
+  assert.equal(h.frames.size, 0);
+  assert.equal(JSON.stringify(h.state.cues), before);
+  assert.equal(h.state.activeCueId, null);
+});
+
+test('natural loop honors pause-before-ended; changing range or seeking stops settings preview', async () => {
+  const h = attachPreview(fixture());
+  h.values.loop = true;
+  h.values.end = null;
+  await h.previewSettingsButton.click();
+  h.preview.currentTime = 10;
+  h.preview.ended = true;
+  h.preview.pause();
+  h.preview.fire('ended');
+  h.preview.ended = false;
+  await h.flush();
+  assert.equal(h.preview.currentTime, 3);
+  assert.equal(h.preview.paused, false);
+  assert.equal(h.preview.plays.length, 2);
+  h.values.start = 4;
+  h.syncEditPreview(h.values);
+  assert.equal(h.preview.paused, true);
+  await h.previewSettingsButton.click();
+  assert.equal(h.preview.currentTime, 4);
+  h.setPreviewPosition(1);
+  assert.equal(h.preview.paused, true);
+  assert.equal(h.preview.currentTime, 1);
+  assert.equal(h.frames.size, 0);
+});
+
+test('closing or switching previews invalidates delayed graph, metadata, play rejection and stale events', async () => {
+  const h = attachPreview(fixture()), graph = deferred(), delayed = deferred();
+  h.ensureAudioGraph = () => graph.promise;
+  const opening = h.previewSettingsButton.click();
+  await h.previewSettingsButton.click();
+  graph.resolve(false);
+  await opening;
+  assert.equal(h.preview.plays.length, 0);
+  h.preview.readyState = 0;
+  const loading = h.previewPlayButton.click();
+  await h.flush();
+  h.stopEditPreview({ clearSource: true });
+  await loading;
+  assert.equal(h.preview.listeners.get('loadedmetadata').size, 0);
+  h.preview.readyState = 1;
+  h.preview.src = h.values.asset.url;
+  h.preview.pending.push(delayed);
+  const first = h.previewPlayButton.click();
+  await h.flush();
+  await h.previewSettingsButton.click();
+  delayed.reject(new Error('old play'));
+  await first;
+  assert.equal(h.preview.currentTime, 3);
+  assert.equal(h.preview.paused, false);
+  assert.equal(h.cueEditValidation.textContent || '', '');
+  await h.handleCuePress('c0');
+  assert.equal(h.preview.paused, true, 'main always preempts preview');
+  h.preview.paused = false;
+  h.preview.fire('play');
+  assert.equal(h.preview.paused, true, 'late play cannot revive preview');
+  assert.equal(h.audio.paused, false);
+});
+
+test('settings preview fails closed instead of playing loudly if native volume is ignored', async () => {
+  const h = attachPreview(fixture());
+  Object.defineProperty(h.preview, 'volume', { get: () => 1, set() {} });
+  h.state.masterVolume = .3;
+  await h.previewSettingsButton.click();
+  assert.equal(h.preview.muted, true);
+  assert.equal(h.preview.paused, true);
+  assert.equal(h.preview.plays.length, 0);
+  assert.equal(h.cueEditValidation.textContent, 'playbackFailed');
+});
+
+for (const status of ['paused', 'ended']) {
+  test('pending play from ' + status + ' offers Pause and a quick second press cancels rather than replaying', async () => {
+    for (const action of ['transport', 'cue']) {
+      const h = fixture(), delayed = deferred();
+      h.state.activeCueId = 'c0';
+      h.state.playback = status;
+      h.audio.currentTime = status === 'paused' ? 4.25 : 8;
+      h.audio.pending.push(delayed);
+      const match = source.match(/pauseResumeButton\.addEventListener\('click', \(\) => \{([\s\S]*?)\n      \}\);/);
+      vm.runInContext(fn('statusForCue') + '\nfunction clickTransport() {' + match[1] + '\n}', h);
+      const first = h.handleCuePress('c0');
+      await h.flush();
+      assert.equal(h.$('#pauseResumeLabel').textContent, 'pause');
+      assert.equal(h.statusForCue(h.state.cues[0]).icon, 'playing');
+      assert.equal(h.audio.currentTime, status === 'paused' ? 4.25 : 2);
+      if (action === 'transport') h.clickTransport();
+      else await h.handleCuePress('c0');
+      delayed.resolve();
+      await first;
+      assert.equal(h.audio.plays.length, 1);
+      assert.equal(h.audio.paused, true);
+      assert.equal(h.state.playback, 'paused');
+      assert.equal(h.nextCue().id, 'c1');
+      assert.equal(h.audio.currentTime, status === 'paused' ? 4.25 : 2);
+    }
+  });
+}

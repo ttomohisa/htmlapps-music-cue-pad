@@ -83,11 +83,11 @@ for (const [width, height] of [[393, 252], [320, 252], [393, 480], [620, 480]]) 
 }
 
 for (const [width, height, live, clearance] of [
-  [393, 852, false, '278px'], [393, 852, true, '278px'],
+  [393, 852, false, '164px'], [393, 852, true, '164px'],
   [621, 252, false, '126px'], [1360, 900, false, '108px'],
   [844, 390, true, '134px']
 ]) {
-  test(`CSS contract: ${width}x${height} ${live ? 'Live' : 'edit'} layout retains its existing player sizing`, () => {
+  test(`CSS contract: ${width}x${height} ${live ? 'Live' : 'edit'} layout reserves compact player clearance`, () => {
     const player = declarations('.player-bar', width, height);
     const root = declarations(':root', width, height);
     const body = live ? declarations('body.live-mode', width, height) : {};
@@ -103,7 +103,8 @@ test('CSS contract: short Live controls do not compete with the cue name for wid
   assert.equal(inner['grid-template-columns'], 'minmax(0, 1fr)');
   assert.equal(actions.display, 'flex');
   assert.equal(actions['grid-column'], '1');
-  assert.equal(actions['grid-row'], '2');
+  assert.equal(actions['grid-row'], '3');
+  assert.equal(actions.position, 'sticky', 'Stop remains pinned while seeking in a short viewport');
   assert.equal(declarations('body.live-mode .player-inner', 844, 390)['min-height'], '96px');
   assert.equal(declarations('body.live-mode .player-actions', 844, 390)['grid-column'], '2');
 });

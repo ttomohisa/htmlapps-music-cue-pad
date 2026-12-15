@@ -150,7 +150,7 @@ test('uninterrupted Fade Stop still applies a ramp and schedules its stop', asyn
 });
 
 
-test('back/forward cache pagehide retains audio URLs, media source, and IndexedDB connection', () => {
+test('pagehide preserves resources for Back and handles rejected audio shutdown on real unload', async () => {
   const events = new Map(), revoked = [], cleared = [], calls = [];
   const urls = new Set(['blob:track-a', 'blob:track-b']);
   const audio = {
@@ -159,13 +159,20 @@ test('back/forward cache pagehide retains audio URLs, media source, and IndexedD
     removeAttribute(name) { calls.push('remove:' + name); this.src = ''; }
   };
   const db = { close() { calls.push('db-close'); } };
-  const graph = { state: 'running', close() { calls.push('audio-close'); } };
+  const graph = {
+    state: 'running',
+    close() {
+      calls.push('audio-close');
+      return Promise.reject(new DOMException('Navigated away from page', 'InvalidStateError'));
+    },
+  };
   const context = vm.createContext({
     window: { addEventListener(name, handler) { events.set(name, handler); } },
     invalidatePlayback() { calls.push('cancel'); },
     cancelLiveExitHold() {},
     releaseWakeLock() {},
     primaryAudio: audio,
+    stopEditPreview({ clearSource }) { calls.push(clearSource ? 'clear-preview' : 'pause-preview'); },
     masterVolumeSaveTimer: 1, orphanCleanupTimer: 2,
     clearTimeout(id) { cleared.push(id); },
     blobUrls: urls,
@@ -184,6 +191,7 @@ test('back/forward cache pagehide retains audio URLs, media source, and IndexedD
   assert.ok(!calls.includes('db-close'));
   assert.ok(!calls.includes('audio-close'));
   assert.ok(calls.includes('pause'), 'background playback still pauses');
+  assert.ok(calls.includes('pause-preview'));
 
   events.get('pagehide')({ persisted: false });
   assert.equal(audio.src, '');
@@ -192,4 +200,6 @@ test('back/forward cache pagehide retains audio URLs, media source, and IndexedD
   assert.deepEqual(cleared, [1, 2]);
   assert.ok(calls.includes('db-close'));
   assert.ok(calls.includes('audio-close'));
+  assert.ok(calls.includes('clear-preview'));
+  await new Promise(setImmediate); // An uncaught close() rejection must fail this test.
 });

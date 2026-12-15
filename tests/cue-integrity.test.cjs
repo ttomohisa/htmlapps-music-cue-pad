@@ -42,6 +42,20 @@ test('backup manifest refuses an unavailable cue instead of making an unrestorab
   assert.equal(c.backupManifest(), null);
 });
 
+test('empty audio remains an unavailable cue without requesting a zero-byte media URL', async () => {
+  const asset = { size: 0, status: 'loading', url: 'blob:empty' };
+  let renders = 0;
+  const context = vm.createContext({
+    document: { createElement() { assert.fail('must not create a media probe'); } },
+    renderCues() { renders++; }
+  });
+  vm.runInContext(fn('setAssetError') + '\n' + fn('inspectMetadata'), context);
+  assert.equal(await context.inspectMetadata(asset), false);
+  assert.equal(asset.status, 'error');
+  assert.equal(asset.errorKey, 'decodeFailed');
+  assert.equal(renders, 1);
+});
+
 function importFixture() {
   const state = {cues:[], assets:new Map(), boardMutationLocked:false};
   const inspections = [], writes = [], saved = [];
@@ -118,6 +132,29 @@ test('backup uses the captured audio blob if the board changes while hashing',as
   assert.equal(downloads.length,1);
   assert.match(await downloads[0].blob.text(),/ORIGINAL/);
   assert.doesNotMatch(await downloads[0].blob.text(),/REPLACED/);
+});
+
+test('playback HTML distinguishes unavailable audio from oversized files without changing the board', async () => {
+  for (const condition of ['error', 'loading', 'missing', 'invalid duration', 'over limit']) {
+    const b = board();
+    const expected = condition === 'over limit' ? 'playerExportTooLarge' : 'backupIncomplete';
+    if (condition === 'missing') b.state.assets.delete('a1');
+    else if (condition === 'invalid duration') b.asset.duration = NaN;
+    else if (condition !== 'over limit') b.asset.status = condition;
+    const warnings = [];
+    const c = vm.createContext({
+      state: b.state, Blob, language: 'ja', translate: key => key, showToast: key => warnings.push(key),
+      // Exercise the size guard with a tiny fixture, without allocating a 250 MiB Blob.
+      PLAYER_EXPORT_MAX_BYTES: condition === 'over limit' ? b.original.size - 1 : 250 * 1024 * 1024,
+      PLAYER_EXPORT_WARN_BYTES: 100 * 1024 * 1024
+    });
+    vm.runInContext(fn('exportPlaybackHtml'), c);
+    await c.exportPlaybackHtml();
+    assert.deepEqual(warnings, [expected], condition);
+    assert.equal(b.state.backupBusy, false);
+    assert.deepEqual(b.state.cues, [b.cue]);
+    assert.equal(b.state.assets.get('a1'), condition === 'missing' ? undefined : b.asset);
+  }
 });
 
 test('player HTML freezes cues and settings before asynchronous encoding',async()=>{

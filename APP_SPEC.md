@@ -6,7 +6,7 @@ This file is the product contract for Music Cue Pad. User instructions override 
 
 - **Name:** Music Cue Pad
 - **Repository:** `ttomohisa/htmlapps-music-cue-pad`
-- **Current stable version:** v1.0.3
+- **Version:** v1.1.0
 - **Initial stable release:** v1.0.0
 - **One-sentence purpose:** Register multiple local audio files and trigger the needed track immediately from large cue buttons.
 - **Primary users:** Event operators, presenters, teachers, performers, coaches, creators, and anyone who needs to trigger prepared audio quickly.
@@ -26,7 +26,7 @@ Add audio files
 → pause / resume / stop from the player bar
 ```
 
-In v1.0.0 a cue can define start/end positions, volume, fades, looping, shortcut assignment, and Playback view behavior.
+Each cue can define a range, volume, fades, loop and keyboard shortcut. In the editor these settings can be auditioned before saving. Finding a cue by number or name does not start it.
 
 ## 3. Browser Kitty fit
 
@@ -86,6 +86,8 @@ Files may be selected through the file picker or Drag & Drop. Multiple selection
 - No fixed cue-count limit in application logic.
 - Test target for v1.0: at least 100 registered cues without UI failure.
 - Browser/device storage and decode limits still apply and must be explained in help.
+
+> Sections 6–6G record earlier milestones. Where they differ, the current UX contract below takes precedence (for example, deletion now asks for confirmation and the board persists across reloads).
 
 ## 6. v0.1.0 functional scope — Basic Playback
 
@@ -322,11 +324,16 @@ Required behavior:
 - MIDI or remote triggering.
 - User-remappable global keys.
 
-## Current v1.0.3 UX and release contract
+## Current v1.1.0 UX and release contract
 
+- In editing and Playback view, the player can locate a cue by its current number or a partial display name. Selecting a result moves focus and scrolls to the cue without playing, pausing, seeking, changing the selected cue, advancing Next, reordering, or writing the board. Prioritize exact numbers, keep name matches in board order and distinguish duplicates by number. Escape dismisses the finder without stopping audio. The separate exported HTML is playback-only and has no finder.
+- In the editor, Preview source plays from the preview cursor at Master volume without applying cue settings. Preview settings starts at the unsaved Start and applies the draft End, cue volume multiplied by Master, fades and Loop. Both previews respect a zero Master setting. Invalid ranges cannot be auditioned as a cue. While previewing settings, gain, fades and Loop update live. Seeking or changing the range stops that preview.
+- Previewing pauses any pending or active main playback without seeking or resuming it. Switching preview modes, closing or saving the editor, changing boards and leaving the page must not allow a stale play request to keep sounding. Auditioning itself writes no metadata.
+- In Playback view the duration and remaining time share a reserved slot. Starting, pausing or switching cues and the final countdown must not move neighboring buttons or cover the shortcut. Keep the idle player compact, with the finder and Play next available before selection.
+- Separate on-device storage, editable backup and playback HTML actions. Keep the destructive Delete all action distinct from everyday save and restore actions. A short phone in landscape must still have a usable cue area in the exported HTML.
 - Mobile (at or below 620 CSS px) hides the local-processing badge, stacks cue section controls, and gives Master volume a label/value row plus a full-width range input.
 - The cue editor and destructive confirmation dialogs remain horizontally centered on phones and within the viewport.
-- Backup actions use short single-line button text with full localized accessible names; drop only the redundant import-validation sentence from the backup note.
+- Backup actions use short single-line button text and full localized accessible names.
 - Fixed player clearance on phone screens uses the observed rendered transport height, including Live Mode, so the bottom of the backup panel or last cue remains scrollable above the transport.
 - Playback-only HTML's status badge is compact and top-aligned with wrapped titles, matching the primary cue card style.
 - Extremely short mobile edit viewports (up to 480 CSS px high and 620 CSS px wide) put the player into normal page flow so the fixed transport cannot cover edit buttons. Playback view retains its compact transport.
@@ -337,11 +344,11 @@ Required behavior:
 - The Reset action must stay disabled during ZIP/HTML export; busy-state updates must refresh the storage panel as well as export buttons.
 - Stale writes queued before board reset or restore must drain the saving counter even when they are skipped. The first queued write that has already begun may complete before the replacement transaction; the later generation must never execute stale queued tasks.
 - Fade Stop may suspend while AudioContext resumes. Upon completion, it must revalidate the selected cue, fade token and fading state before muting or scheduling a stop. Editing preview must cancel any pending main audio-play intent before starting.
-- Focused cue buttons preserve native keyboard Space activation; global Space toggles only when focus is not on a native interactive control. The bottom transport must offer Pause for in-progress play promises.
+- Focused cue buttons preserve native keyboard Space activation; global Space toggles only when focus is not on a native interactive control. The bottom transport must offer Pause for in-progress play promises, including Resume and replay from Finished. A second press cancels the pending play without rewinding it.
 - Back/forward-cache pagehide must pause playback without destroying reusable audio object URLs or persistence connections; normal unload still releases all resources.
 - The main app and exported playback HTML use the cue button as a play/pause toggle. While playing (or awaiting the play promise), the button shows a pause icon, and tapping it stops playback at the current position; tapping again resumes without resetting the cue start. Other cues still replace the current track. Browser/OS pauses remain recoverable.
 - The exported HTML keeps a common card height across different title lengths and shortcut presence, so its remaining-time panels align. Its header explains that audio and playback settings are included; the redundant main heading/description is omitted. Responsive player controls and local-only embedded audio are preserved.
-- The stable version is v1.0.3. A version change merged to main automatically starts a build-verified, checksum-verified release workflow that creates the matching Git tag and GitHub Release only after the checks succeed. Existing versions must not be overwritten.
+- A push to main changing `app.config.json` starts `release-on-merge.yml`. A new version requires matching changelog notes, a passing build and tests, checksums, and intact README links in the ZIP. Target the push SHA for the tag and attach both standalone HTML variants, ZIP and `SHA256SUMS.txt` to the GitHub Release. Skip an existing tag with a release and fail on a tag without a release. Never overwrite existing versions.
 
 ## 7. Playback behavior
 
@@ -435,6 +442,7 @@ Requirements:
 - Show a warning above **100 MiB** of source audio.
 - Hard-stop Player Export above **250 MiB** of source audio because generation and opening become too memory-intensive on common browsers, especially smartphones. `.bkcue` remains the transfer format for larger boards.
 - Export progress and failure states must be visible.
+- Loading, failed, missing or invalid-duration assets block both export formats. An unavailable audio file must not be reported as a 250 MiB size error.
 - A failed export must not mutate the working board.
 
 The implementation may use Base64-encoded embedded audio because HTML is a text container, but the export pipeline must avoid unnecessary duplicate in-memory copies where practical.
@@ -446,7 +454,7 @@ The implementation may use Base64-encoded embedded audio because HTML is a text 
 - Cue buttons must have comfortable touch targets.
 - Long filenames and cue names must wrap or truncate safely without widening the page.
 - The active-player bar may be fixed to the bottom, but body padding must prevent content from being covered.
-- At widths up to 620 CSS px and heights up to 480 CSS px, the editor player stays in document flow. Live Mode keeps a fixed player capped at half the dynamic viewport height (at most 134px in landscape). Put Stop before the timeline so it does not require scrolling.
+- At widths up to 620 CSS px and heights up to 480 CSS px, the editor player stays in document flow. Live Mode keeps a fixed player capped at half the dynamic viewport height (at most 134px in landscape). Keep Stop and the other transport buttons visible without scrolling.
 - v0.6.0 Live Mode should emphasize large cue buttons and hide editing controls.
 - Landscape must remain usable.
 
@@ -503,14 +511,14 @@ Future dependencies should be added only if they materially reduce implementatio
 
 - A cue can be renamed from its management controls and the active-player label updates with it.
 - Duplicate inserts a new cue next to the original and reuses the original `assetId`.
-- Delete removes a cue immediately and exposes Undo; Undo restores its prior relative position.
+- Confirming deletion removes a cue and exposes Undo; Undo restores its prior relative position.
 - Deleting the currently active cue stops playback without leaving hidden audio playing.
 - Drag reordering works with mouse and touch from the dedicated handle; no separate up/down reorder buttons are shown.
 - Desktop Drag & Drop and keyboard handle reorder work without triggering playback, seeking, changing volume, or changing selection. No-op and cancelled drags preserve Delete Undo and its expiry.
 - Default builds refresh tracked `music-cue-pad.html` from the readable release. Explicit custom output paths do not overwrite that root artifact. Repository checks reject stale root releases before a build can repair them.
 - Cue management remains usable at 320–390 px with no horizontal page scrolling.
 - Long cue names do not break the card grid.
-- Help copy describes v0.2.0 behavior and still states that reload clears the session.
+- Help describes automatic local saving, the risk of clearing site data and how to back up the board.
 
 ### Additional v0.3.0 acceptance
 
@@ -536,7 +544,7 @@ Future dependencies should be added only if they materially reduce implementatio
 - Fade Stop is distinct from immediate Stop, fades the active output, then resets to cue Start.
 - Switching cues, pausing, immediate Stop, deleting the active cue, or an audio error cancels stale manual fade work.
 - Web Audio Gain nodes are used where available with a native volume fallback.
-- v0.4.0 remains session-only and usable at 320–390 px without horizontal scrolling.
+- Audio controls remain usable at 320–390 px without horizontal scrolling.
 
 ### Additional v0.6.0 acceptance
 
@@ -641,7 +649,7 @@ The upper-right help dialog must always describe the current released behavior, 
 
 The final help item and close control must remain reachable on narrow/short smartphone viewports.
 
-An open native modal locks background scrolling on both the document root and body. Closing it restores page scrolling without changing the page position. Preserve the existing Help, cue-editor and confirmation geometry and independently scrolling content.
+An open native modal locks background scrolling on both the document root and body. Closing it restores page scrolling; choosing a search result intentionally scrolls to its cue. Keep dialogs within the viewport and their content independently scrollable.
 
 ## Mobile footer and Help build information
 

@@ -53,8 +53,13 @@ New-Item -ItemType Directory -Path $stage -Force | Out-Null
 try {
   Copy-Item -LiteralPath $readableOut -Destination (Join-Path $stage ([System.IO.Path]::GetFileName($readableOut)))
   Copy-Item -LiteralPath $selfExtractOut -Destination (Join-Path $stage ([System.IO.Path]::GetFileName($selfExtractOut)))
-  foreach ($name in @("README.md", "README.ja.md", "LICENSE", "THIRD_PARTY_NOTICES.md")) {
+  foreach ($name in @("README.md", "README.ja.md", "CONTRIBUTING.md", "LICENSE", "THIRD_PARTY_NOTICES.md")) {
     Copy-Item -LiteralPath (Join-Path $root $name) -Destination (Join-Path $stage $name)
+  }
+  $assets = Join-Path $stage "assets"
+  New-Item -ItemType Directory -Path $assets -Force | Out-Null
+  foreach ($image in @("screenshot.png", "screenshot-en.png")) {
+    Copy-Item -LiteralPath (Join-Path $root "assets/$image") -Destination (Join-Path $assets $image)
   }
   Compress-Archive -Path (Join-Path $stage "*") -DestinationPath $zipOut -CompressionLevel Optimal -Force
 } finally {

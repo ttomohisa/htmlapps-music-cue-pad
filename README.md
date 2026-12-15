@@ -18,19 +18,12 @@ GitHub Pages delivers the initial HTML. After it loads, audio import, cue editin
 
 ## Features
 
-- **Trigger registered audio immediately** — Add multiple audio files and play the track you need from large numbered buttons.
-- **Set the exact playback range** — Adjust Start and End with a two-handle range bar, seek while previewing, or enter precise times such as `1:23.500`.
-- **Tune each cue without editing the source file** — Set per-cue volume, Fade In, Fade Out, Loop, and an optional trigger key.
-- **Reorder by pointer or keyboard** — Drag the handle with visible insertion numbering, or focus it with Tab and press ArrowUp / ArrowDown to move one position.
-- **Stay focused during playback** — Switch to a playback-only view that hides editing controls, enlarges the buttons, shows remaining time, and can use Fullscreen / Keep Screen On where supported.
-- **Play the next cue manually** — The bottom player names the next cue in board order. Start with the first when nothing is selected; Stop/Finished retain the position. No automatic advance, wrap, or skipped unavailable cues. The exported player works the same way.
-- **Control playback quickly** — Pause/Resume, Restart, Fade Stop, Stop, Master volume, per-cue shortcuts, and desktop keyboard controls are available.
-- **Phone-friendly cue controls** — The import area shrinks to an added-track count and an Add tracks action. Master volume has room to use, and deleting a cue requires confirmation.
-- **Keep the board on this device** — Audio, cue settings, board name, and Master volume are saved in IndexedDB and restored on reload.
-- **Move an editable board between devices** — Export and import `.bkcue` backups containing the board settings and audio assets.
-- **Export one playback-only HTML file** — Embed the current audio and cue settings into a self-contained `.html` file for playback on another device without the editor. Tap any exported cue again to pause or resume.
-- **Private, single-HTML operation** — No account, runtime CDN, analytics, telemetry, API, or remote font is required by the app.
-- **Japanese / English UI** — Both languages are included in the same HTML.
+- **Find a cue without playing it**: Search by number or name using the magnifying glass in the player. Jumping to a button leaves the current track and Play next unchanged.
+- **Listen before saving**: Preview the source to find a starting point, then preview the range, volume, fades and loop together. The original file stays intact.
+- **Use Playback view**: Hide editing controls and use larger buttons. The countdown replaces the duration without moving the buttons. Fullscreen and Keep Screen On are available on supported devices.
+- **Play the next cue manually**: Play next starts the first cue when none is selected, or the following cue after Stop or Finished. It never advances automatically, wraps or skips unavailable cues. This works in exported HTML too.
+- **Take a board with you**: This browser saves your audio and settings automatically. For another device, export an editable `.bkcue` backup or a single playback-only HTML file.
+- **Work offline**: Open the downloaded file without an internet connection or an account. Switch between Japanese and English at any time.
 
 ## Quick start
 
@@ -59,39 +52,34 @@ The current app has no third-party runtime dependency. Python, Node.js, and a lo
 
 Open **? → About this app** at the bottom of Help for the version, build time (UTC), and MIT license. The desktop footer also links to the GitHub repository.
 
-Help, cue editing and confirmation dialogs keep the background page still while open. Closing a dialog lets you continue at the same page position.
-
-On phones, scrolling remains possible through the final cue and backup controls, with clearance based on the actual player height. On editing screens 480px tall or less, the player joins the page flow so it cannot cover cue controls. The compact fixed player in Playback view remains scrollable when needed.
-After a keyboard-started export, continue with Tab from the export button unless you have moved to another control.
-
-1. Choose one or more audio files. On desktop, you can also drop them onto the file picker.
-2. Each audio file becomes a numbered playback button. Press the same button again to pause or resume; pressing another button switches tracks.
-3. Use **Edit cue** to change the display name and set Start / End. In the preview section, drag the two handles to adjust the playback range or type an exact time.
-4. Set cue volume, Fade In, Fade Out, Loop, and an optional trigger key when needed.
-5. The red trash icon opens a confirmation dialog before removing a cue; Undo remains briefly available after deletion. Drag a card's handle to reorder it, or focus the handle with Tab and press ArrowUp / ArrowDown. The same cue stays focused; the first and last positions do not wrap. Escape cancels a drag and also stops any selected cue. Dropping without changing the order preserves Delete Undo.
-6. Use the Master volume and bottom player for seeking, Pause/Resume, Fade Stop, or immediate Stop. When a cue button has keyboard focus, Space activates that cue rather than the previously selected one.
-7. Use **Playback view** when you want only the large playback controls on screen. Remaining time is shown, and non-looping cues display an ending-soon notice during the final 10 seconds.
-8. The board is saved automatically in the browser. Use the storage panel to review usage, request persistent storage where supported, retry a failed save, or delete all saved app data.
-9. Use **Export & backup** to save a `.bkcue` file when you want to continue editing the board on another device. If any referenced audio is still loading or failed, wait for it to finish or remove that cue before exporting.
-10. Use **Export playback HTML** when you want a single playback-only `.html` file with the referenced audio embedded inside it.
+1. Choose one or more audio files. On desktop you can also drop them onto the file picker.
+2. Press a numbered button to play. Press it again to pause or resume, or press a different button to switch tracks.
+3. Select the magnifying glass in the bottom player. Enter the number or part of the name and choose a match to move to that button. Press the button separately to start playback.
+4. Select the pencil icon to edit the button label, range, volume, fades, loop and shortcut. Preview your settings, then choose **Save**.
+5. Drag the handle to reorder a cue, or focus the handle with Tab and press ArrowUp or ArrowDown. After you confirm a deletion, **Undo** remains available briefly.
+6. Adjust Master volume above the buttons. Use the bottom player to seek, pause, resume, fade out or stop. **Stop** returns to the start of the cue.
+7. In **Playback view** you can still find a cue. Non-looping cues show **Ending soon** during the final 10 seconds. Press and hold the exit button to return to editing.
+8. Check **On-device storage** for the save status. **Delete all** permanently removes the audio and settings after confirmation. Make a backup first if you need the board.
+9. Under **Backup**, save a `.bkcue` file to keep editing on another device. Loading a backup replaces the current board after you confirm.
+10. Under **Playback HTML**, enter a filename and select **Export playback HTML**. For either export format, wait for audio to finish loading and remove any tracks that could not be read.
 
 Supported audio formats depend on the browser and operating system. The app accepts common browser audio formats including MP3, WAV, M4A/AAC, OGG/Opus, WebM audio, and FLAC where supported.
 
-### Playback range
+### Playback range and previews
 
-The cue editor provides two synchronized ways to define the playable range:
+Move the two handles or enter a time such as `0:42.500`. Leave End blank to play to the end of the source file.
 
-- Drag the Start / End handles in the playback-range bar.
-- Enter an exact timestamp such as `0:42.500`.
+- **Preview source** plays from the preview cursor without applying the cue range, cue volume, fades or loop.
+- **Preview settings** starts at the edited Start point and applies the current range, volume, fades and loop. You can change the volume, fades and loop while listening. Changing the range or seeking stops this preview. The board only changes when you select **Save**.
 
-Changing either control updates the other. End can also remain at the end of the source track. Loop repeats the configured Start → End range.
+Both previews are silent at 0% Master volume. Starting a preview pauses any track playing on the board. It does not resume automatically.
 
 ### Playback HTML export
 
 Playback HTML export creates one self-contained file containing the required UI, JavaScript, cue metadata, and referenced audio bytes.
 
 - Cue order, Start / End, cue volume, fades, Loop, trigger keys, and Master volume are carried over.
-- The exported file is playback-only and does not include the board editor or IndexedDB board management.
+- The exported file is for playback only. Search, editing and automatic board saving are available only in the main app.
 - Above 100 MiB of source audio, the app asks for confirmation before creating the HTML.
 - Above 250 MiB of source audio, single-HTML player export is blocked and `.bkcue` is recommended instead.
 
@@ -110,7 +98,7 @@ Use `.bkcue` to continue editing or playback HTML to share a ready-to-play board
 | `↑` / `↓` on a reorder handle | Move that cue one position (editing view only) |
 | `Home` / `End` | Move focus to the first / last cue |
 
-`R` and `F` are reserved and cannot be assigned as cue trigger keys. Shortcuts are ignored while typing in fields or using IME composition.
+`R` and `F` are reserved and cannot be assigned as cue trigger keys. Shortcuts are ignored while typing, composing text with an IME or using a dialog. Space on a focused cue button plays or pauses that cue.
 
 ## Publish with GitHub Pages
 
@@ -127,7 +115,7 @@ The deployed page still performs user-audio processing locally in the browser.
 
 When changing versions, update `app.config.json` and add a matching version section in `CHANGELOG.md` in the PR.
 
-A push to `main` that changes `app.config.json` triggers `release-on-merge.yml`. After the standalone build and tests pass, it creates the matching tag and GitHub Release with the readable HTML, self-extracting HTML, ZIP, and SHA256 checksums. Re-running an already published version skips release creation. Nothing is tagged or released before merging.
+A push to `main` that changes `app.config.json` triggers `release-on-merge.yml`. After the standalone build and tests pass, it tags the pushed commit and creates a GitHub Release with the readable HTML, self-extracting HTML, ZIP, and SHA256 checksums. An existing tag with a release is skipped. A tag without a release stops the workflow. Updating a PR does not publish anything.
 
 ## Development and build layout
 
@@ -177,7 +165,7 @@ Music Cue Pad is designed for fully local processing.
 - The app does not upload selected audio to a server.
 - Runtime CSP contains `connect-src 'none'`.
 - There is no account, analytics, telemetry, or cloud storage in the app.
-- Audio assets and board settings are stored in this browser's IndexedDB for the current origin.
+- The app uses IndexedDB in this browser to store audio and settings for the current site. When opening a local HTML file (`file://`), storage may be unavailable or lost on reload. Check the save status and keep a `.bkcue` backup.
 - Clearing browser site data can remove the stored board.
 - Persistent-storage permission reduces eviction risk where supported, but it is not a backup guarantee. Keep `.bkcue` backups for important boards.
 - The GitHub Pages version requires the initial HTML request. Opening `dist/index.html` locally allows use without that initial network request.

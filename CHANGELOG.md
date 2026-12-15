@@ -1,11 +1,24 @@
 # Changelog
 
-## Pending changes
+## v1.1.0
 
-- Use a single app heading and a short introduction. Emphasize file selection on phones; keep desktop drag-and-drop and the local-processing badge.
-- Add version, build time (UTC), and the full MIT license to the end of Help. Keep the desktop footer and GitHub link clear of the playback controls.
-- Keep unsaved edits when keyboard users activate controls inside the cue editor. Tab from Help directly to the visible file picker.
-- Keep the active title and Stop accessible on short screens, and prevent Live Mode shortcut badges from covering file sizes and countdowns.
+### 日本語
+
+- 再生中の曲を変えずに、番号や曲名で再生ボタンを探せるようにしました。再生専用表示でも使えます。
+- 「設定どおり試聴」で、保存前に再生区間、音量、フェード、ループを確認できます。「原音を試聴」でもマスター音量が反映されます。
+- 再生専用表示で残り時間が出てもボタンの位置がずれないようにしました。端末保存とバックアップの操作を整理し、スマホの再生バーを小さくしました。
+- スマホでファイルを選びやすくし、ヘルプの末尾にバージョン、生成日時、MITライセンスをまとめました。編集中にキーボードで操作すると画面が閉じる不具合も修正しました。
+- 再開直後の一時停止が効かない場合や、横向きの小さな画面で書き出したHTMLの再生ボタンを押せない場合がある不具合を修正しました。
+- 読み込めない音源を容量超過と誤って表示する不具合と、配布ZIP内のリンク切れを修正しました。
+
+### English
+
+- Find a cue by number or name without changing playback or the next cue. Search works in both editing and Playback view.
+- Preview the range, volume, fades and loop before saving. Both the source and settings previews respect Master volume.
+- Keep buttons in place when a countdown appears in Playback view. Simplify storage and backup controls and make the player more compact on phones.
+- Make file selection easier on phones and move the version, UTC build time and MIT license to the end of Help. Keyboard actions in the editor no longer discard unsaved edits.
+- Let Pause cancel a pending Resume and keep exported cues reachable on short landscape screens.
+- Distinguish unreadable audio from oversized exports and include the files linked from both READMEs in the release ZIP.
 
 ## v1.0.3 — 2026-11-12
 
