@@ -38,13 +38,16 @@ function mobileHelpMedia(width) {
 test('informational footer hides at 620px without hiding functional controls', () => {
   assert.match(mobileHelpMedia(620), /(?:^|[}])\s*footer\s*\{[^}]*display:\s*none/);
 });
-test('existing build information is unique and the final Help body item, not page chrome', () => {
+test('About is the final Help body item and includes the project license', () => {
   const main = source.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] || '';
   const help = source.match(/<dialog\b[^>]*id="helpDialog"[^>]*>([\s\S]*?)<\/dialog>/)?.[1] || '';
   assert.doesNotMatch(main, /data-i18n="buildInfo"|id="buildInfo"/);
   assert.doesNotMatch(source.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/)[0], /id="buildInfo"/);
-  assert.match(help, /<details class="build-details">\s*<summary data-i18n="buildInfo">[\s\S]*?<\/details>\s*(?:<!-- APP:HELP:END -->\s*)?<\/div>\s*$/);
-  for (const id of ['buildVersion', 'builtAt', 'dependencyCount']) assert.equal(source.split(`id="${id}"`).length, 2, id);
+  assert.match(help, /<details class="build-details">\s*<summary>\s*<svg class="about-icon"[\s\S]*?<span data-i18n="buildInfo">[\s\S]*?<\/details>\s*(?:<!-- APP:HELP:END -->\s*)?<\/div>\s*$/);
+  assert.match(help, /<dd>MIT License<\/dd>/);
+  const license = fs.readFileSync(path.join(__dirname, '../LICENSE'), 'utf8').trim().replace(/\r\n/g, '\n');
+  assert.equal(help.match(/<pre [^>]*id="appLicenseText">([\s\S]*?)<\/pre>/)[1].trim().replace(/\r\n/g, '\n'), license);
+  for (const id of ['buildVersion', 'builtAt', 'appLicenseText']) assert.equal(source.split(`id="${id}"`).length, 2, id);
 });
 
 test('Help keyboard descendant clicks stay open and genuine backdrop clicks dismiss', () => {
@@ -56,3 +59,21 @@ test('Help keyboard descendant clicks stay open and genuine backdrop clicks dism
 });
 
 test('Live Mode still hides build details after relocation', () => assert.match(source, /body\.live-mode \.build-details[^{}]*\{[^}]*display:\s*none/));
+
+for (const [name, callback] of [['cueEditDialog', 'closeCueEditor'], ['dialog', 'finish']]) {
+  test(name + ': clicks from keyboard controls never discard a draft or cancel confirmation', () => {
+    const start = source.indexOf(name + ".addEventListener('click', event => {");
+    const end = source.indexOf('\n' + (name === 'dialog' ? '        ' : '      ') + '});', start);
+    assert.ok(start >= 0 && end > start, name + ': backdrop handler present');
+    const handler = source.slice(source.indexOf('{', start) + 1, end);
+    const dialog = { getBoundingClientRect: () => ({ left: 12, top: 6, right: 308, bottom: 562 }) };
+    const calls = [];
+    const click = new Function(name, callback, 'event', handler);
+    const dispatch = (target, clientX, clientY) => click(dialog, result => calls.push(result), {target, clientX, clientY});
+    dispatch({}, 0, 0);
+    dispatch(dialog, 100, 100);
+    assert.deepEqual(calls, [], 'keyboard activation and content clicks stay inside the dialog');
+    dispatch(dialog, 2, 320);
+    assert.deepEqual(calls, [name === 'dialog' ? false : undefined], 'real backdrop clicks still cancel');
+  });
+}

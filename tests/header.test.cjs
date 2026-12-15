@@ -75,3 +75,34 @@ test('repeated language clicks persist the choice and reload restores it without
   assert.equal(harness(storage, 'ja-JP').document.documentElement.lang, 'en');
   assert.equal(storage.size, 1);
 });
+
+test('app name is the only page heading and version is in the footer, not the header', () => {
+  const page = source.slice(0, source.indexOf('<script>'));
+  const header = page.match(/<header\b[^>]*>([\s\S]*?)<\/header>/)[1];
+  assert.doesNotMatch(header, /versionBadge|version-badge|v\d+\.\d+\.\d+/);
+  assert.equal(page.match(/<h1\b/g)?.length, 1);
+  assert.match(header, /<h1\b[^>]*>[^]*?id="brandName"/);
+  assert.doesNotMatch(page, /heroTitle|introTitle/);
+  const footer = page.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)[1];
+  assert.match(footer, /id="footerVersion"/);
+  assert.match(footer, /MIT License/);
+  assert.ok(footer.includes('href="https://github.com/' + config.repository.owner + '/' + config.repository.name + '"'));
+  assert.match(footer, /rel="noopener noreferrer"/);
+});
+
+for (const [language, about, license, select] of [
+  ['ja', 'アプリ情報', 'ライセンス全文', 'ファイルを選択'],
+  ['en', 'About this app', 'Full license text', 'Choose files'],
+]) {
+  test(language + ': localized lead, file picker and About labels', () => {
+    const h = harness(new Map(), language);
+    const localized = key => h.elements.find(el => el.dataset.i18n === key)?.textContent;
+    assert.equal(localized('buildInfo'), about);
+    assert.equal(localized('licenseTextTitle'), license);
+    assert.equal(localized('chooseFiles'), select);
+    assert.ok(localized('helpStep1').includes(select));
+    assert.ok(!/ドロップ|drop/i.test(localized('helpStep1')));
+    assert.match(localized('lead'), language === 'ja' ? /再生ボタン/ : /play button/i);
+    assert.notEqual(localized('brandMeta'), localized('lead'));
+  });
+}

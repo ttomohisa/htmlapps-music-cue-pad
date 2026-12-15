@@ -97,12 +97,13 @@ for (const [width, height, live, clearance] of [
   });
 }
 
-test('CSS contract: short Live landscape keeps the existing compact transport arrangement', () => {
+test('CSS contract: short Live controls do not compete with the cue name for width', () => {
   const inner = declarations('body.live-mode .player-inner', 393, 252);
   const actions = declarations('body.live-mode .player-actions', 393, 252);
-  assert.equal(inner['min-height'], '96px');
-  assert.equal(inner['grid-template-columns'], 'minmax(0,1fr) auto');
+  assert.equal(inner['grid-template-columns'], 'minmax(0, 1fr)');
   assert.equal(actions.display, 'flex');
-  assert.equal(actions['grid-column'], '2');
-  assert.equal(actions['grid-row'], '1');
+  assert.equal(actions['grid-column'], '1');
+  assert.equal(actions['grid-row'], '2');
+  assert.equal(declarations('body.live-mode .player-inner', 844, 390)['min-height'], '96px');
+  assert.equal(declarations('body.live-mode .player-actions', 844, 390)['grid-column'], '2');
 });

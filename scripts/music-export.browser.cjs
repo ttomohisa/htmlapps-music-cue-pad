@@ -89,6 +89,39 @@ async function assertScrollReachesLastContent(page, selector, label) {
   assert.ok(measured.targetBottom <= measured.playerTop - 16, label + ': last content not covered by fixed player ' + JSON.stringify(measured));
 }
 
+async function checkLiveControls(page, label) {
+  const original = page.viewportSize();
+  const shortcut = page.locator('.cue-card').first().locator('.shortcut-badge');
+  await shortcut.waitFor();
+  const overlap = (el, selector) => {
+    const key = el.getBoundingClientRect();
+    const text = el.closest('.cue-play').querySelector(selector).getBoundingClientRect();
+    return Math.min(key.right, text.right) > Math.max(key.left, text.left)
+      && Math.min(key.bottom, text.bottom) > Math.max(key.top, text.top);
+  };
+  assert.equal(await shortcut.evaluate(overlap, '.cue-bottom span:last-child'), false, label + ': shortcut clears file size');
+  await page.keyboard.press('n');
+  await page.locator('.cue-card.is-active .shortcut-badge').waitFor();
+  for (const [width, height] of [[1360, 900], [393, 852], [320, 480], [320, 252], [393, 252], [480, 320], [568, 320], [844, 390]]) {
+    await page.setViewportSize({width, height});
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    const size = label + ' Live ' + width + 'x' + height;
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), size + ': Live width');
+    assert.equal(await shortcut.evaluate(overlap, '.cue-live-remaining strong'), false, size + ': shortcut clears countdown');
+    assert.ok(await page.locator('.cue-card.is-active .cue-name').evaluate(el => el.clientWidth > 0), size + ': cue name visible');
+    assert.ok(await page.locator('#nowName').evaluate(el => el.clientWidth >= 80), size + ': selected name visible');
+    assert.ok(await page.locator('#stopButton').evaluate(el => {
+      const r = el.getBoundingClientRect();
+      const player = el.closest('#playerBar');
+      const top = player.getBoundingClientRect().top;
+      return r.top >= top && r.bottom <= innerHeight && r.height >= 40 && r.width >= 40
+        && player.scrollWidth <= player.clientWidth + 1;
+    }), size + ': Stop is fully reachable without scrolling');
+  }
+  await page.setViewportSize(original);
+  await page.locator('#stopButton').click();
+}
+
 async function main() {
   const output = path.resolve(__dirname, '..', 'test-results', 'music-export');
   fs.mkdirSync(output, { recursive: true });
@@ -176,6 +209,21 @@ async function main() {
           // Keyboard-captured shortcuts are optional; add one to exercise reserved footer height.
           await page.locator('.cue-card').first().locator('.cue-tool-button').nth(1).focus();
           await page.keyboard.press('Enter');
+          // Native keyboard clicks report (0,0), outside the dialog's geometry.
+          // They must still activate the control without discarding the draft.
+          const nameField = page.locator('#cueNameInput');
+          const oldName = await nameField.inputValue();
+          await nameField.fill('Draft title');
+          const loop = page.locator('#cueLoopInput');
+          for (const [selector, key] of [['#cueLoopInput', 'Space'], ['#clearCueEndButton', 'Enter'], ['#clearShortcutButton', 'Enter']]) {
+            await page.locator(selector).focus();
+            await page.keyboard.press(key);
+            assert.ok(await page.locator('#cueEditDialog').isVisible(), label + ': keyboard action keeps editor open: ' + selector);
+            assert.equal(await nameField.inputValue(), 'Draft title', label + ': draft preserved');
+          }
+          assert.equal(await loop.isChecked(), true, label + ': Space changed the Loop setting');
+          await loop.uncheck();
+          await nameField.fill(oldName);
           await page.locator('#cueShortcutInput').focus();
           await page.keyboard.press('n');
           await page.locator('#saveCueEditButton').click();
@@ -221,6 +269,7 @@ async function main() {
             await page.locator('#enterLiveModeButton').click();
             await page.waitForFunction(() => document.body.classList.contains('live-mode'));
             await assertScrollReachesLastContent(page, '#cueGrid .cue-card:last-child', label + ': live mode');
+            if (width === 320) await checkLiveControls(page, label);
             await page.locator('#exitLiveModeButton').focus();
             await page.keyboard.down('Enter');
             await page.waitForFunction(() => !document.body.classList.contains('live-mode'));

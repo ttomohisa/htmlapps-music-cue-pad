@@ -87,24 +87,12 @@
     .brand-name {
       margin: 0;
       font-size: 17px;
+      font-weight: 400;
       line-height: 1.2;
       letter-spacing: .01em;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-    }
-    .version-badge {
-      display: inline-flex;
-      align-items: center;
-      margin-left: 7px;
-      padding: 1px 6px;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      color: var(--muted);
-      background: var(--surface-muted);
-      font-size: 11px;
-      font-weight: 650;
-      vertical-align: 2px;
     }
     .brand-meta {
       margin: 2px 0 0;
@@ -114,10 +102,10 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .header-actions { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+    .header-actions { flex-shrink: 0; margin-left: auto; display: flex; align-items: center; gap: 12px; }
     .language-button {
       min-width: 0;
-      padding: 5px 1px;
+      padding: 6px 1px;
       border: 0;
       background: transparent;
       color: var(--muted);
@@ -147,7 +135,7 @@
     .header-icon-button {
       width: auto;
       height: auto;
-      padding: 5px 1px;
+      padding: 6px 1px;
       border: 0;
       border-radius: 0;
       background: transparent;
@@ -158,17 +146,35 @@
     .header-icon-button:active { transform: none; opacity: .65; }
     .header-icon-button svg { width: 20px; height: 20px; }
     .main { width: min(1180px, 100%); margin: 0 auto; padding: 22px clamp(14px, 2.8vw, 30px) 54px; transition: padding-bottom .15s ease; }
-    .page-intro { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; padding: 0 2px 18px; }
-    .page-intro h1 { margin: 0; font-size: 28px; line-height: 1.28; letter-spacing: -.025em; }
-    .page-intro p { margin: 6px 0 0; max-width: 760px; color: var(--muted); font-size: 13px; }
-    .local-badge { display: inline-flex; align-items: center; gap: 7px; flex: 0 0 auto; margin-top: 3px; padding: 7px 0; border: 0; border-radius: 0; color: var(--accent); background: transparent; font-size: 12px; font-weight: 500; white-space: nowrap; }
+    .page-intro {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 0 2px 18px;
+    }
+    .page-intro p { margin: 0; max-width: 790px; color: var(--muted); font-size: 13px; line-height: 1.65; }
+    .local-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      flex: 0 0 auto;
+      margin-top: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      color: var(--accent);
+      background: transparent;
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
     .local-badge svg { width: 15px; height: 15px; }
     .panel { border: 1px solid var(--line); border-radius: 16px; background: var(--surface); box-shadow: var(--shadow-sm); }
     .import-panel { padding: 18px; }
     .panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
     .panel-head h2 { margin: 0; font-size: 18px; letter-spacing: -.02em; }
     .panel-head p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
-    .cue-count { flex: 0 0 auto; padding: 6px 9px; border-radius: 999px; background: var(--surface-muted); color: var(--muted); font-size: 11px; font-weight: 750; }
     .drop-zone {
       display: grid;
       grid-template-columns: auto minmax(0, 1fr) auto;
@@ -202,6 +208,7 @@
     .drop-help { display: block; margin-top: 3px; color: var(--muted); font-size: 12px; }
     .drop-cta { padding: 8px 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); font-size: 12px; font-weight: 750; white-space: nowrap; }
     .import-status { min-height: 22px; margin-top: 10px; color: var(--muted); font-size: 12px; }
+    .import-status:empty { margin-top: 0; min-height: 0; }
     .import-status.is-warning { color: var(--warning); }
     .drop-zone:disabled { cursor: wait; opacity: .68; transform: none; }
     .drop-zone:disabled:hover { border-color: var(--line-strong); background: #fbfbf9; }
@@ -395,13 +402,35 @@
     .storage-button.danger { color: var(--danger); }
     .storage-button:disabled { opacity: .5; cursor: default; }
     .storage-warning { margin: 10px 0 0; padding: 9px 10px; border: 1px solid color-mix(in srgb, var(--warning) 35%, var(--line)); border-radius: 9px; background: var(--warning-soft); color: var(--warning); font-size: 11px; line-height: 1.55; }
-    .build-details { margin-top: 24px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); overflow: hidden; box-shadow: var(--shadow-sm); }
-    .build-details summary { cursor: pointer; padding: 13px 15px; font-weight: 720; }
-    .build-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 0 15px 15px; }
-    .build-item { padding: 10px; border-radius: 10px; background: var(--surface-muted); }
-    .build-item span { display: block; color: var(--muted); font-size: 10px; }
-    .build-item strong { display: block; overflow-wrap: anywhere; font-size: 12px; }
-    footer { width: min(1180px, 100%); margin: 0 auto; padding: 0 clamp(14px, 2.8vw, 30px) 34px; color: var(--muted); font-size: 12px; }
+    .build-details { border: 0; border-radius: 0; background: transparent; margin-top: 22px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .build-details>summary { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 10px 2px; cursor: pointer; list-style: none; font-size: 14px; font-weight: 650; color: var(--text); }
+    .build-details>summary::-webkit-details-marker { display: none; }
+    .build-details>summary:hover { color: var(--accent); }
+    .about-icon { width: 19px; height: 19px; flex: 0 0 auto; color: var(--accent); }
+    .about-chevron { width: 16px; height: 16px; flex: 0 0 auto; margin-left: auto; color: var(--muted); }
+    .build-details[open] .about-chevron { transform: rotate(180deg); }
+    .about-list { margin: 0; padding: 0 2px 10px; }
+    .about-row { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.5fr); align-items: baseline; gap: 8px 14px; padding: 11px 0; }
+    .about-row+.about-row { border-top: 1px solid var(--line); }
+    .about-row dt { color: var(--muted); font-size: 12px; }
+    .about-row dd { margin: 0; min-width: 0; overflow-wrap: anywhere; text-align: right; font-size: 13px; font-weight: 550; }
+    .about-row dd#buildVersion { font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+    .about-row dd#builtAt { font-size: 12px; font-variant-numeric: tabular-nums; }
+    .license-details { border: 0; border-radius: 0; background: transparent; border-top: 1px solid var(--line); }
+    .license-details>summary { min-height: 44px; padding: 12px 2px; color: var(--accent); cursor: pointer; font-size: 12px; font-weight: 600; }
+    .license-text, .dialog-body .license-text { margin: 0 0 14px; padding: 0 2px; color: var(--muted); font-family: inherit; font-size: 12px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+    footer { width: min(1180px,100%); margin: 0 auto; padding: 0 clamp(14px,2.8vw,30px) 32px; color: var(--muted); font-size: 12px; }
+    .footer-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; border-top: 1px solid var(--line); padding-top: 12px; }
+    .footer-meta { display: flex; align-items: center; gap: 8px; }
+    .footer-link { display: inline-flex; align-items: center; gap: 5px; color: inherit; text-decoration: none; }
+    .footer-link:hover { text-decoration: underline; }
+    .footer-link:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+    .footer-link svg { width: 15px; height: 15px; }
+    /* Keep the desktop footer above the fixed transport at the end of the page. */
+    @media (min-width: 621px) {
+      body.player-visible:not(.live-mode) .main { padding-bottom: 32px; }
+      body.player-visible footer { padding-bottom: calc(var(--player-actual-height, var(--player-height)) + 32px); }
+    }
 
     .app-toast { position: fixed; right: 18px; bottom: calc(var(--player-height) + 18px + env(safe-area-inset-bottom)); z-index: 60; display: flex; align-items: center; gap: 12px; max-width: min(420px, calc(100vw - 36px)); padding: 10px 12px 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--text); box-shadow: var(--shadow-md); opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity .18s ease, transform .18s ease; }
     body:not(.player-visible) .app-toast { bottom: calc(18px + env(safe-area-inset-bottom)); }
@@ -540,7 +569,7 @@
     .timeline-time #totalTime { text-align: right; }
     body.live-mode .page-intro, body.live-mode .import-panel, body.live-mode .storage-panel, body.live-mode .backup-panel, body.live-mode .build-details, body.live-mode footer { display: none !important; }
     body.live-mode .header-actions { display: none; }
-    body.live-mode .brand-meta, body.live-mode .version-badge { display: none; }
+    body.live-mode .brand-meta { display: none; }
     body.live-mode .main { padding-top: 12px; }
     body.live-mode .cue-section { margin-top: 0; }
     body.live-mode .cue-section-head > div:first-child, body.live-mode .cue-reorder-hint, body.live-mode .live-mode-enter { display: none; }
@@ -553,8 +582,10 @@
     body.live-mode .cue-state { font-size: 12px; }
     body.live-mode .cue-center svg { width: 34px; height: 34px; }
     body.live-mode .cue-file, body.live-mode .cue-audio-text { display: none; }
-    body.live-mode .cue-shortcut { position: absolute; right: 14px; bottom: 12px; margin: 0; }
-    body.live-mode .cue-play { position: relative; }
+    body.live-mode .cue-meta { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+    body.live-mode .cue-shortcut { grid-column: 2; grid-row: 1; margin: 0 0 0 8px; }
+    body.live-mode .cue-shortcut:empty { display: none; }
+    body.live-mode .cue-progress-track, body.live-mode .cue-live-remaining { grid-column: 1 / -1; }
     body.live-mode .cue-range-text { font-size: 12px; }
     body.live-mode .cue-card.is-active .cue-live-remaining { display: flex; }
     body.live-mode .cue-card.is-ending-soon { border-color: color-mix(in srgb, var(--warning) 72%, var(--line)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--warning) 12%, transparent), var(--shadow-sm); }
@@ -572,17 +603,19 @@
     @media (max-width: 620px) {
       footer { display: none; }
       :root { --player-height: 278px; }
-      .page-intro { display: block; }
-      .page-intro h1 { font-size: 22px; }
-      .local-badge { display: none; }
+      .header-actions { gap: 0; margin-right: -10px; }
+      .header-actions button { min-width: 44px; min-height: 44px; }
+      .page-intro { padding-bottom: 14px; }
+      .local-badge, .brand-meta, .drop-hint { display: none; }
       .main { padding-top: 17px; }
       .import-panel { padding: 14px; }
       .panel-head { display: block; }
-      .cue-count { display: inline-flex; margin-top: 9px; }
-      .drop-zone { grid-template-columns: auto minmax(0, 1fr); min-height: 106px; }
-      .drop-cta { grid-column: 1 / -1; width: 100%; text-align: center; }
-      .drop-zone.is-compact { grid-template-columns: auto minmax(0, 1fr) auto; min-height: 56px; padding: 8px 10px; }
-      .drop-zone.is-compact .drop-cta { grid-column: auto; width: auto; text-align: center; }
+      .drop-icon, .drop-zone:not(.is-compact) .drop-title { display: none; }
+      .drop-zone:not(.is-compact) { grid-template-columns: minmax(0, 1fr); min-height: 72px; gap: 8px; padding: 0; border: 0; background: transparent; text-align: center; }
+      .drop-zone:not(.is-compact) .drop-cta { grid-row: 1; display: grid; place-items: center; min-height: 46px; font-size: 14px; background: var(--accent); border-color: var(--accent); color: white; }
+      .drop-zone:not(.is-compact):hover .drop-cta { background: var(--accent-hover); }
+      .drop-help { margin-top: 0; }
+      .drop-zone.is-compact { grid-template-columns: minmax(0, 1fr) auto; padding: 8px 10px; }
       .drop-zone.is-compact .drop-title { overflow-wrap: anywhere; }
       .cue-section-head { flex-direction: column; align-items: stretch; }
       .cue-section-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; }
@@ -595,7 +628,6 @@
       .player-actions { grid-column: 1; grid-row: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .timeline { grid-column: 1; grid-row: auto; }
       .action-button { min-height: 46px; }
-      .build-grid { grid-template-columns: 1fr; }
       .app-toast { left: 12px; right: 12px; max-width: none; }
       .app-confirm-dialog { width: calc(100% - 16px); max-height: calc(100dvh - 12px); margin: auto auto 0; border-radius: 22px 22px 0 0; }
       #cueEditDialog[open] { width: calc(100% - 16px); max-width: none; max-height: calc(100dvh - 12px); margin: auto auto 0; border-radius: 22px 22px 0 0; }
@@ -622,14 +654,9 @@
       .header-inner { padding-block: 8px; }
       .brand-mark { width: 34px; height: 34px; border-radius: 10px; }
       .brand-name { font-size: 15px; }
-      .brand-meta { display: none; }
-      .header-actions { gap: 11px; }
-      .language-button { padding-block: 6px; }
-      .header-icon-button { padding-block: 6px; }
     }
 
     @media (max-width: 360px) {
-      .drop-icon { width: 40px; height: 40px; }
       .drop-zone { padding: 13px; gap: 10px; }
       .cue-play { padding: 13px; }
       .cue-tool-button { width: 40px; height: 40px; }
@@ -680,12 +707,43 @@
       body.live-mode .cue-center { gap: 5px; }
       body.live-mode .cue-center svg { width: 25px; height: 25px; }
       body.live-mode .cue-range-text { display: none; }
-      body.live-mode .cue-shortcut { right: 8px; bottom: 8px; }
       body.live-mode .cue-live-remaining { margin-top: 4px; padding: 5px 7px; }
       body.live-mode .player-inner { min-height: 96px; grid-template-columns: minmax(0,1fr) auto; gap: 6px 10px; }
       body.live-mode .player-actions { grid-column: 2; grid-row: 1; display: flex; }
       body.live-mode .timeline { grid-column: 1 / -1; grid-row: 2; }
       body.live-mode .action-button { min-height: 40px; }
+    }
+
+    @media (max-width: 620px) and (orientation: landscape) {
+      /* Keep the status out of the buttons' row, even when the ending notice appears. */
+      body.live-mode .live-toolbar { flex-direction: column; gap: 4px; }
+      body.live-mode .live-toolbar-status, body.live-mode .live-toolbar-actions { gap: 4px; }
+      body.live-mode .live-toolbar-actions > button { min-height: 44px; padding: 3px; font-size: 12px; }
+    }
+    @media (max-width: 480px) and (orientation: landscape) {
+      body.live-mode .live-toolbar-actions svg { display: none; }
+      /* Three columns leave no room for titles beside the number and state. */
+      body.live-mode .cue-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      body.live-mode .cue-top { gap: 5px; }
+      body.live-mode .cue-state { font-size: 10px; padding-inline: 5px; }
+      body.live-mode .cue-live-remaining strong { font-size: 17px; }
+    }
+    @media (max-width: 620px) and (max-height: 540px) {
+      /* Reserve one row for Stop and the other controls before the scrollable timeline. */
+      body.live-mode .player-bar { padding-block: 5px calc(5px + env(safe-area-inset-bottom)); }
+      body.live-mode .player-inner { grid-template-columns: minmax(0, 1fr); min-height: 0; gap: 5px; }
+      body.live-mode .now-playing { display: grid; grid-template-columns: minmax(0, 1.2fr) auto minmax(0, 1fr); gap: 6px; align-items: center; }
+      body.live-mode .now-label { display: none; }
+      body.live-mode .now-name { margin: 0; font-size: 13px; }
+      body.live-mode .now-state { margin: 0; }
+      body.live-mode .player-actions { grid-column: 1; grid-row: 2; display: flex; gap: 5px; }
+      body.live-mode .player-actions .action-button { flex: 1 1 auto; min-width: 44px; min-height: 44px; gap: 4px; padding: 5px; font-size: 13px; }
+      body.live-mode .timeline { grid-column: 1; grid-row: 3; display: flex; align-items: center; gap: 10px; }
+      body.live-mode .timeline-slider { flex: 1 1 auto; min-width: 0; }
+      body.live-mode .timeline-time { flex: 0 0 auto; margin: 0; gap: 6px; }
+    }
+    @media (max-width: 480px) and (max-height: 540px) {
+      body.live-mode .player-actions svg { display: none; }
     }
 
     @media (max-width: 620px) and (max-height: 480px) {
@@ -713,8 +771,8 @@
       <div class="brand">
         <div class="brand-mark" aria-hidden="true"><img id="appBrandIcon" src="__APP_ICON_DATA_URI__" alt=""></div>
         <div class="brand-copy">
-          <p class="brand-name"><span id="brandName">Music Cue Pad</span><span class="version-badge" id="versionBadge">v1.0.3</span></p>
-          <p class="brand-meta" data-i18n="brandMeta">曲を登録・ボタンですぐ再生</p>
+          <h1 class="brand-name"><span id="brandName">Music Cue Pad</span></h1>
+          <p class="brand-meta" data-i18n="brandMeta">BGM・効果音の再生</p>
         </div>
       </div>
       <div class="header-actions">
@@ -727,30 +785,27 @@
   </header>
 
   <main class="main">
-    <section class="page-intro" aria-labelledby="heroTitle">
-      <div>
-        <h1 id="heroTitle" data-i18n="introTitle">曲を登録してボタンですぐ再生</h1>
-        <p data-i18n="lead">音声ファイルを追加すると、曲ごとの再生ボタンができます。</p>
-      </div>
+    <div class="page-intro">
+      <p data-i18n="lead">音声を追加すると、ファイルごとに再生ボタンができます。</p>
       <div class="local-badge">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.6 2.8 8 7 10 4.2-2 7-5.4 7-10V6z"/><path d="m9 12 2 2 4-5"/></svg>
         <span data-i18n="localBadge">完全ローカル処理</span>
       </div>
-    </section>
+    </div>
 
     <!-- APP:BEGIN Music Cue Pad application. -->
     <section class="panel import-panel" aria-labelledby="addAudioTitle">
       <div class="panel-head">
         <div>
           <h2 id="addAudioTitle" data-i18n="addAudioTitle">音声ファイルを追加</h2>
-          <p data-i18n="addAudioBody">複数選択できます。追加した音声は外部へ送信されません。</p>
+          <p data-i18n="addAudioBody">複数選択できます。音声は外部に送信しません。</p>
         </div>
-        <span class="cue-count" id="cueCount">0</span>
+        <span class="sr-only" id="cueCount">0</span>
       </div>
-      <input class="sr-only" id="audioInput" type="file" multiple accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.opus,.webm,.flac">
+      <input class="sr-only" id="audioInput" type="file" tabindex="-1" data-i18n-aria-label="chooseFiles" aria-label="ファイルを選択" multiple accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.opus,.webm,.flac">
       <button class="drop-zone" id="dropZone" type="button">
         <span class="drop-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7.5 8.5 4.5-4.5 4.5 4.5"/><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>
         </span>
         <span class="drop-copy">
           <span class="drop-title" data-i18n="dropTitle">ここに音声ファイルをドロップ</span>
@@ -879,7 +934,12 @@
     <!-- APP:END -->
   </main>
 
-  <footer><span id="footerName">Music Cue Pad</span> · MIT License · <span data-i18n="footer">音声の処理はブラウザー内で完結</span></footer>
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-meta"><span id="footerVersion">—</span><span aria-hidden="true">·</span><span>MIT License</span></div>
+      <a class="footer-link" href="https://github.com/ttomohisa/htmlapps-music-cue-pad" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.82a9.6 9.6 0 0 1 2.5.34c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>GitHub</a>
+    </div>
+  </footer>
 
   <section class="player-bar" id="playerBar" aria-label="Player" hidden>
     <div class="player-inner">
@@ -1058,7 +1118,7 @@
       <!-- APP:HELP:BEGIN Music Cue Pad help. -->
       <h3 data-i18n="helpBasicsTitle">基本操作</h3>
       <ol>
-        <li data-i18n="helpStep1">「ファイルを選択」またはドラッグ＆ドロップで音声ファイルを追加します。複数のファイルをまとめて追加できます。</li>
+        <li><span data-i18n="helpStep1">「ファイルを選択」で音声をまとめて追加できます。</span> <span class="drop-hint" data-i18n="helpDrop">パソコンではドラッグ＆ドロップも使えます。</span></li>
         <li data-i18n="helpStep2">再生ボタンを押すと曲が流れ、もう一度押すと一時停止します。再度押すと続きから再生できます。別の曲を押すと切り替わります。</li>
         <li data-i18n="helpStep3">画面下部のプレイヤーから一時停止・再開・停止できます。</li>
         <li data-i18n="helpStep4">各再生ボタンの編集から、表示名・開始位置・終了位置・音量・フェード・ループ・キーボードショートカットを設定できます。並べ替えはカード下部のグリップをドラッグするか、Tabでグリップを選択して↑ / ↓キーを押します。Escでドラッグを取り消せます。選択中のキューがあれば即時停止も行います。</li>
@@ -1080,12 +1140,40 @@
       </ul>
       <p class="dialog-note" data-i18n="helpRoadmap">再生専用表示・バックアップ・単一HTML Player Export を利用できます。</p>
       <details class="build-details">
-        <summary data-i18n="buildInfo">ビルド情報</summary>
-        <div class="build-grid">
-          <div class="build-item"><span data-i18n="appVersion">アプリバージョン</span><strong id="buildVersion">—</strong></div>
-          <div class="build-item"><span data-i18n="builtAt">生成日時</span><strong id="builtAt">—</strong></div>
-          <div class="build-item"><span data-i18n="dependencies">内包依存数</span><strong id="dependencyCount">0</strong></div>
-        </div>
+        <summary>
+          <svg class="about-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".8" fill="currentColor" stroke="none"/></svg>
+          <span data-i18n="buildInfo">アプリ情報</span>
+          <svg class="about-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <dl class="about-list">
+          <div class="about-row"><dt data-i18n="appVersion">バージョン</dt><dd id="buildVersion">—</dd></div>
+          <div class="about-row"><dt data-i18n="appLicense">ライセンス</dt><dd>MIT License</dd></div>
+          <div class="about-row"><dt data-i18n="builtAt">生成日時</dt><dd id="builtAt">—</dd></div>
+        </dl>
+        <details class="license-details">
+          <summary data-i18n="licenseTextTitle">ライセンス全文</summary>
+          <pre class="license-text" id="appLicenseText">MIT License
+
+Copyright (c) 2026 ttomohisa
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre>
+        </details>
       </details>
       <!-- APP:HELP:END -->
     </div>
@@ -1200,12 +1288,11 @@
 
       const translations = {
         ja: {
-          brandMeta: '曲を登録・ボタンですぐ再生',
-          introTitle: '曲を登録してボタンですぐ再生',
-          lead: '音声ファイルを追加すると、曲ごとの再生ボタンができます。',
+          brandMeta: 'BGM・効果音の再生',
+          lead: '音声を追加すると、ファイルごとに再生ボタンができます。',
           localBadge: '完全ローカル処理',
           addAudioTitle: '音声ファイルを追加',
-          addAudioBody: '複数選択できます。追加した音声は外部へ送信されません。',
+          addAudioBody: '複数選択できます。音声は外部に送信しません。',
           dropTitle: 'ここに音声ファイルをドロップ',
           dropAddedTitle: '{count}曲を追加済み', dropLoadingTitle: '{count}曲を読み込み中', dropCheckTitle: '追加した音声を確認してください', addMoreFiles: '曲を追加',
           dropHelp: 'MP3 / WAV / M4A / OGG / WebM / FLAC など',
@@ -1240,11 +1327,11 @@
           previewTitle: '位置を確認', previewPlay: '試聴', previewPause: '試聴を一時停止', previewPosition: '試聴位置', previewRangeLabel: '再生区間をバーで調整', cueRangeStartAria: '再生区間の開始位置', cueRangeEndAria: '再生区間の終了位置', previewHelp: '上のバーで試聴位置、下の2つのつまみで再生区間を調整できます。時刻入力とも同期します。',
           cuePointsTitle: '再生区間', cueStartLabel: '開始位置', cueEndLabel: '終了位置', useCurrentPosition: '現在位置を使う', jumpToPoint: '移動', clearEnd: '末尾まで', untilEnd: '曲の最後まで', cuePointsHelp: '「1:23.500」のように入力できます。終了位置を空欄にすると曲の最後まで再生します。',
           audioControlTitle: '音量とフェード', cueVolume: 'このボタンの音量', fadeIn: 'フェードイン', fadeOut: 'フェードアウト', fadeNone: 'なし', audioControlHelp: 'ここで設定した音量はマスター音量と組み合わせて適用されます。フェードは設定した再生区間の先頭・末尾に適用されます。', volumeShort: '音量 {value}%', fadeInShort: 'IN {value}s', fadeOutShort: 'OUT {value}s', loopLabel: 'この区間をループ', loopHelp: '終了位置に達したら開始位置へ戻って再生を続けます。', loopShort: 'ループ', fullRange: '全体', invalidStart: '開始位置を正しい時刻で入力してください。', startOutside: '開始位置は曲の長さより前にしてください。', invalidEnd: '終了位置を正しい時刻で入力してください。', endBeforeStart: '終了位置は開始位置より後にしてください。', endOutside: '終了位置は曲の長さ以内にしてください。',
-          buildInfo: 'ビルド情報', appVersion: 'アプリバージョン', builtAt: '生成日時', dependencies: '内包依存数',
-          footer: '音声の処理はブラウザー内で完結',
+          buildInfo: 'アプリ情報', appVersion: 'バージョン', appLicense: 'ライセンス', builtAt: '生成日時', licenseTextTitle: 'ライセンス全文',
           helpTitle: '使い方と注意事項', close: '閉じる',
           helpBasicsTitle: '基本操作',
-          helpStep1: '「ファイルを選択」またはドラッグ＆ドロップで音声ファイルを追加します。複数のファイルをまとめて追加できます。',
+          helpStep1: '「ファイルを選択」で音声をまとめて追加できます。',
+          helpDrop: 'パソコンではドラッグ＆ドロップも使えます。',
           helpStep2: '再生ボタンを押すと曲が流れ、もう一度押すと一時停止します。再度押すと続きから再生できます。別の曲を押すと切り替わります。',
           helpStep3: '画面下部で一時停止・再開・フェード停止・即時停止できます。「次を再生」は表示中の次の曲を手動で再生します。未選択なら先頭、停止・終了後は次の曲へ進みます。自動送り・末尾からの折り返し・再生できない曲のスキップはしません。選択中の曲を削除すると先頭に戻り、取り消すとその曲が停止状態で選択されます。マスター音量は一覧の上で調整できます。',
           helpStep4: '各再生ボタンの編集から、表示名・開始位置・終了位置・音量・フェード・ループ・キーボードショートカットを設定できます。並べ替えはカード下部のグリップをドラッグするか、Tabでグリップを選択して↑ / ↓キーを押します。Escでドラッグを取り消せます。選択中のキューがあれば即時停止も行います。', helpStep5: '「再生専用表示」にすると編集操作を隠し、曲を鳴らす操作だけに集中できます。編集へ戻るには解除ボタンを長押しします。', helpLiveTitle: '再生専用表示', helpLiveBody: '再生専用表示では、必要に応じて全画面表示と画面の点灯維持を有効にできます。どちらもブラウザが対応している場合だけ利用できます。',
@@ -1263,12 +1350,11 @@
           confirmTitle: '確認', confirmAction: '実行する', cancel: 'キャンセル'
         },
         en: {
-          brandMeta: 'Add tracks · Play instantly',
-          introTitle: 'Add tracks and play with a button',
-          lead: 'Each audio file you add gets its own playback button.',
+          brandMeta: 'Music and sound effects',
+          lead: 'Each audio file you add gets its own play button.',
           localBadge: 'Fully local processing',
           addAudioTitle: 'Add audio files',
-          addAudioBody: 'Multiple files are supported. Added audio is not sent outside this browser.',
+          addAudioBody: 'Select multiple files at once. Your audio stays on this device.',
           dropTitle: 'Drop audio files here',
           dropAddedTitle: '{count} tracks added', dropLoadingTitle: 'Loading {count} tracks', dropCheckTitle: 'Check the added audio', addMoreFiles: 'Add tracks',
           dropHelp: 'MP3 / WAV / M4A / OGG / WebM / FLAC and more',
@@ -1303,11 +1389,11 @@
           previewTitle: 'Check position', previewPlay: 'Preview', previewPause: 'Pause preview', previewPosition: 'Preview position', previewRangeLabel: 'Adjust playback range', cueRangeStartAria: 'Playback range start', cueRangeEndAria: 'Playback range end', previewHelp: 'Use the upper bar to preview a position and the two handles below to adjust the playback range. Time fields stay in sync.',
           cuePointsTitle: 'Playback range', cueStartLabel: 'Start', cueEndLabel: 'End', useCurrentPosition: 'Use current position', jumpToPoint: 'Go', clearEnd: 'To end', untilEnd: 'To end of track', cuePointsHelp: 'You can enter a time such as “1:23.500”. Leave End blank to play to the end of the track.',
           audioControlTitle: 'Volume & fades', cueVolume: 'Cue volume', fadeIn: 'Fade in', fadeOut: 'Fade out', fadeNone: 'None', audioControlHelp: 'Cue volume is combined with Master volume. Fades apply to the beginning and end of the configured cue range.', volumeShort: 'Vol {value}%', fadeInShort: 'IN {value}s', fadeOutShort: 'OUT {value}s', loopLabel: 'Loop this range', loopHelp: 'When the cue reaches its end, return to the start and keep playing.', loopShort: 'Loop', fullRange: 'Full track', invalidStart: 'Enter a valid start time.', startOutside: 'Start must be before the end of the track.', invalidEnd: 'Enter a valid end time.', endBeforeStart: 'End must be after Start.', endOutside: 'End must be within the track duration.',
-          buildInfo: 'Build information', appVersion: 'App version', builtAt: 'Built at', dependencies: 'Embedded dependencies',
-          footer: 'Audio processing stays in the browser',
+          buildInfo: 'About this app', appVersion: 'Version', appLicense: 'License', builtAt: 'Built at', licenseTextTitle: 'Full license text',
           helpTitle: 'How to use & notes', close: 'Close',
           helpBasicsTitle: 'Basics',
-          helpStep1: 'Use Choose files or Drag & Drop to add audio. You can add multiple files at once.',
+          helpStep1: 'Use Choose files to add one or more audio files.',
+          helpDrop: 'On a computer, you can also drag and drop files.',
           helpStep2: 'Press a cue button to play. Press it again to pause, then press it once more to resume. Press another cue to switch tracks.',
           helpStep3: 'Use the bottom player to pause, resume, fade-stop, or stop. Play next manually starts the named next cue: the first when unselected, or the following cue after Stop or Finished. It never auto-advances, wraps, or skips unavailable cues. Deleting the selected cue resets Next to the first; Undo restores that selection stopped. Master volume is above the playback buttons.',
           helpStep4: 'Edit each playback button to set its label, start, end, volume, fades, loop behavior, and keyboard shortcut. Drag the handle below a card, or focus it with Tab and press ArrowUp / ArrowDown to reorder. Escape cancels a drag and also immediately stops any selected cue.', helpStep5: 'Playback view hides editing controls so you can focus on triggering audio. Hold the exit button to return to editing.', helpLiveTitle: 'Playback view', helpLiveBody: 'In Playback view, enable Fullscreen or Keep Screen On when useful. These controls appear only when the browser supports the required APIs.',
@@ -2800,6 +2886,7 @@
         okButton.addEventListener('click', () => finish(true));
         dialog.addEventListener('cancel', event => { event.preventDefault(); finish(false); });
         dialog.addEventListener('click', event => {
+          if (event.target !== dialog) return;
           const rect = dialog.getBoundingClientRect();
           const outside = event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom;
           if (outside) finish(false);
@@ -2854,7 +2941,6 @@
         $('#languageButton').setAttribute('aria-label', $('#languageButton').title);
         document.title = language === 'ja' ? APP_CONFIG.nameJa : APP_CONFIG.name;
         $('#brandName').textContent = language === 'ja' ? APP_CONFIG.nameJa : APP_CONFIG.name;
-        $('#footerName').textContent = language === 'ja' ? APP_CONFIG.nameJa : APP_CONFIG.name;
         renderCues();
         renderPlayer();
         updateCueCount();
@@ -3196,7 +3282,7 @@
               <span class="cue-range-text"></span>
               <span class="cue-audio-text"></span>
             </span>
-            <span>
+              <span class="cue-meta">
               <span class="cue-bottom"><span>${metaLeft}</span><span>${metaRight}</span></span>
               <span class="cue-progress-track${isActive ? '' : ' is-inactive'}" aria-hidden="true"><span class="cue-progress-fill" style="width:${progress.toFixed(2)}%"></span></span>
               <span class="cue-live-remaining"><span>${translate('remainingLabel')}</span><strong>—</strong></span>
@@ -3845,6 +3931,7 @@
       $('#closeCueEditButton').addEventListener('click', closeCueEditor);
       cueEditDialog.addEventListener('cancel', event => { event.preventDefault(); closeCueEditor(); });
       cueEditDialog.addEventListener('click', event => {
+        if (event.target !== cueEditDialog) return;
         const rect = cueEditDialog.getBoundingClientRect();
         const outside = event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom;
         if (outside) closeCueEditor();
@@ -3922,10 +4009,10 @@
         if (audioContext && audioContext.state !== 'closed') { try { audioContext.close(); } catch { /* Page is leaving. */ } }
       });
 
-      $('#versionBadge').textContent = `v${APP_CONFIG.version}`;
+      $('#footerVersion').textContent = `v${APP_CONFIG.version}`;
       $('#buildVersion').textContent = APP_CONFIG.version;
-      $('#builtAt').textContent = BUILD_MANIFEST.generatedAtUtc || '—';
-      $('#dependencyCount').textContent = String(BUILD_MANIFEST.dependencies?.length || 0);
+      const buildDate = new Date(BUILD_MANIFEST.generatedAtUtc || '');
+      $('#builtAt').textContent = Number.isFinite(buildDate.getTime()) ? buildDate.toISOString().slice(0,16).replace('T',' ') + ' UTC' : '—';
       setMasterVolume(1, { persist: false });
       updateCueCount();
       renderCues();

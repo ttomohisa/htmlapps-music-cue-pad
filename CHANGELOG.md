@@ -1,5 +1,12 @@
 # Changelog
 
+## Pending changes
+
+- Use a single app heading and a short introduction. Emphasize file selection on phones; keep desktop drag-and-drop and the local-processing badge.
+- Add version, build time (UTC), and the full MIT license to the end of Help. Keep the desktop footer and GitHub link clear of the playback controls.
+- Keep unsaved edits when keyboard users activate controls inside the cue editor. Tab from Help directly to the visible file picker.
+- Keep the active title and Stop accessible on short screens, and prevent Live Mode shortcut badges from covering file sizes and countdowns.
+
 ## v1.0.3 — 2026-11-12
 
 ### Final race-condition and lifecycle audit

@@ -22,8 +22,8 @@ Music Cue Pad is a static browser application with no backend. Its primary prote
 
 - No ordinary runtime CDN/API connection (`connect-src 'none'`).
 - No analytics, telemetry, remote font, cloud storage, or silent update check.
-- Selected audio remains local to the browser unless a future user-initiated export explicitly writes it into an output file.
-- Third-party runtime packages are absent in v1.0.0. Any future dependency must be exact-version pinned, locked, reviewed, and embedded by the template pipeline.
+- Selected audio stays local. The desktop footer links to the public repository only on activation and does not pass board data.
+- No third-party runtime packages are bundled. Any future dependency must be exact-version pinned, locked, reviewed, and embedded by the template pipeline.
 - The readable and self-extracting releases remain single HTML files.
 
 A generated HTML file is executable code. Distribute it through a trusted channel and verify hashes for high-trust workflows.
@@ -42,7 +42,9 @@ Audio files are untrusted local input. The implementation should:
 
 ## Backup and playback HTML export
 
-v0.9.1 treats `.bkcue` files as untrusted input. ZIP bounds, paths, manifest format/schema, asset references, sizes, CRC32 values, and cue ranges are validated before replacement confirmation. Imported paths cannot escape the archive root. IndexedDB replacement is transactional, and a failed validation/write leaves the working board unchanged.
+Both backups and playback HTML include whole source audio files, including audio outside the selected playback ranges. Check the full recordings before sharing either format.
+
+Music Cue Pad treats `.bkcue` files as untrusted input. ZIP bounds, paths, manifest format/schema, asset references, sizes, CRC32 values, and cue ranges are validated before replacement confirmation. Imported paths cannot escape the archive root. IndexedDB replacement is transactional, and a failed validation/write leaves the working board unchanged.
 
 Playback HTML export is user-initiated and writes selected local audio into a new self-contained executable HTML file. Cue names/metadata are serialized safely, runtime CSP keeps `connect-src 'none'`, and the exported player contains no remote asset/API dependency. The export does not mutate the current board. Generated HTML should be distributed only through a trusted channel because HTML is executable content.
 
@@ -60,7 +62,7 @@ Before adding or upgrading a package:
 - Test with the network disabled.
 ## Local persistence
 
-Music Cue Pad v1.0.0 stores user-selected audio Blob data and cue/settings metadata, including optional local trigger-key assignments and the board name, in the browser's IndexedDB for this origin. The app does not transmit that stored data. Clearing site data can remove it. A user may ask a supporting browser for persistent storage, but that request does not constitute a backup guarantee. Reset clears the app's IndexedDB data only after explicit confirmation.
+Music Cue Pad stores user-selected audio Blob data and cue/settings metadata, including optional local trigger-key assignments and the board name, in the browser's IndexedDB for this origin. The app does not transmit that stored data. Clearing site data can remove it. A user may ask a supporting browser for persistent storage, but that request does not constitute a backup guarantee. Reset clears the app's IndexedDB data only after explicit confirmation.
 
 
 ## Fullscreen / Wake Lock

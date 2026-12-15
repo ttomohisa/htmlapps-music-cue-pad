@@ -6,7 +6,7 @@
 
 [日本語版 README](README.ja.md)
 
-A fully local, single-HTML cue player for registering multiple audio files and triggering the track you need from large playback buttons. Selected audio stays in the browser and is not uploaded by the app.
+Add music and sound effects to a board of numbered play buttons. Your audio stays in your browser.
 
 ## 🚀 Live demo
 
@@ -14,7 +14,7 @@ A fully local, single-HTML cue player for registering multiple audio files and t
 
 GitHub Pages delivers the initial HTML. After it loads, audio import, cue editing, playback, local saving, backup, and player export are processed locally on your device. The audio files you select are not uploaded by the app.
 
-[![Music Cue Pad screenshot](assets/screenshot.png)](https://ttomohisa.github.io/htmlapps-music-cue-pad/)
+[![Music Cue Pad screenshot](assets/screenshot-en.png)](https://ttomohisa.github.io/htmlapps-music-cue-pad/)
 
 ## Features
 
@@ -40,7 +40,7 @@ Just [open the demo](https://ttomohisa.github.io/htmlapps-music-cue-pad/). No in
 
 ### Use the single HTML file
 
-1. Download `music-cue-pad.html` from a release or use `dist/index.html` from this repository.
+1. Download `htmlapps-music-cue-pad-v<version>.html` from the [latest release](https://github.com/ttomohisa/htmlapps-music-cue-pad/releases/latest) or use `music-cue-pad.html` at the root of this repository.
 2. Open it in a current browser.
 3. Add your audio files and start building the playback board.
 
@@ -57,12 +57,14 @@ The current app has no third-party runtime dependency. Python, Node.js, and a lo
 
 ## Usage
 
+Open **? → About this app** at the bottom of Help for the version, build time (UTC), and MIT license. The desktop footer also links to the GitHub repository.
+
 Help, cue editing and confirmation dialogs keep the background page still while open. Closing a dialog lets you continue at the same page position.
 
 On phones, scrolling remains possible through the final cue and backup controls, with clearance based on the actual player height. On editing screens 480px tall or less, the player joins the page flow so it cannot cover cue controls. The compact fixed player in Playback view remains scrollable when needed.
 After a keyboard-started export, continue with Tab from the export button unless you have moved to another control.
 
-1. Add one or more audio files with the file picker or Drag & Drop.
+1. Choose one or more audio files. On desktop, you can also drop them onto the file picker.
 2. Each audio file becomes a numbered playback button. Press the same button again to pause or resume; pressing another button switches tracks.
 3. Use **Edit cue** to change the display name and set Start / End. In the preview section, drag the two handles to adjust the playback range or type an exact time.
 4. Set cue volume, Fade In, Fade Out, Loop, and an optional trigger key when needed.
@@ -93,7 +95,7 @@ Playback HTML export creates one self-contained file containing the required UI,
 - Above 100 MiB of source audio, the app asks for confirmation before creating the HTML.
 - Above 250 MiB of source audio, single-HTML player export is blocked and `.bkcue` is recommended instead.
 
-Use `.bkcue` when you want to continue editing. Use playback HTML when you want to hand off a prepared board for playback.
+Use `.bkcue` to continue editing or playback HTML to share a ready-to-play board. **Both include the full original audio files, even outside the selected ranges.**
 
 ### Keyboard shortcuts
 
@@ -125,7 +127,7 @@ The deployed page still performs user-audio processing locally in the browser.
 
 When changing versions, update `app.config.json` and add a matching version section in `CHANGELOG.md` in the PR.
 
-Merging the PR into `main` triggers `release-on-merge.yml`. After the standalone build and tests pass, it creates the matching tag and GitHub Release with the readable HTML, self-extracting HTML, ZIP, and SHA256 checksums. Re-running an already published version skips release creation. Nothing is tagged or released before merging.
+A push to `main` that changes `app.config.json` triggers `release-on-merge.yml`. After the standalone build and tests pass, it creates the matching tag and GitHub Release with the readable HTML, self-extracting HTML, ZIP, and SHA256 checksums. Re-running an already published version skips release creation. Nothing is tagged or released before merging.
 
 ## Development and build layout
 
@@ -193,7 +195,7 @@ Music Cue Pad is designed for fully local processing.
 
 ## Dependencies
 
-Music Cue Pad v1.0.0 has no third-party runtime library dependency. Playback, storage, ZIP backup, range controls, and HTML export use browser APIs and application code included in the standalone HTML.
+Music Cue Pad has no third-party runtime library dependency. Playback, storage, ZIP backup, range controls, and HTML export use browser APIs and application code included in the standalone HTML.
 
 See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for dependency notices.
 

@@ -18,7 +18,7 @@
 14. Duplicate a cue and confirm the duplicate references the same source audio and plays correctly.
 15. Delete a non-active cue and use Undo; confirm it returns to its prior list position.
 16. Delete the currently active cue; confirm playback stops, then Undo and confirm it returns without autoplay.
-17. Reorder playback buttons only by dragging the handle. Confirm desktop and touch layouts both show sequence numbers, the placeholder only reacts to nearby cards, and surrounding cards move into the previewed order.
+17. Reorder playback buttons by dragging the handle, then by focusing the handle and pressing ArrowUp / ArrowDown. Confirm desktop and touch layouts both show sequence numbers, the placeholder only reacts to nearby cards, and surrounding cards move into the previewed order.
 18. Confirm the management controls remain keyboard reachable and do not trigger playback.
 19. Edit a ready cue and set Start/End with typed values such as `0:01.000` / `0:02.500`; confirm Save rejects an End before Start.
 20. In the editor, seek the preview and use “current position” for Start and End; confirm the saved values match.
@@ -73,7 +73,7 @@
 
 1. Confirm the favicon and upper-left brand icon in `dist/index.html` use the same artwork from `assets/favicon.svg`.
 2. Open `dist/index.self-extract.html` directly.
-3. Confirm the loading screen disappears and Music Cue Pad v1.0.0 is restored.
+3. Confirm the loading screen disappears and Music Cue Pad opens. Verify the version in Help against `app.config.json`.
 4. Repeat the core playback and offline checks above.
 5. Confirm the Console contains no decompression or CSP error.
 6. Run `scripts/verify-self-extract.ps1`; it must verify the ASCII-only loader and byte-for-byte restoration of `dist/index.html`.
@@ -113,7 +113,7 @@ When the corresponding features land, extend this checklist rather than claiming
 
 ## v0.9.1 Player Export / UX checks
 
-1. Compare the app header with the current htmlapps-template: spacing, brand mark size, version badge, language/help controls, hover/active behavior, and sticky treatment must remain aligned. Confirm header meta is app-specific and the Fully local processing badge remains visible.
+1. Check both languages at 620px and 621px. Keep one Music Cue Pad heading, no version badge, and visible language and Help buttons. Only above 620px show the subtitle, local-processing badge, file-drop hints and informational footer. Tab from Help to the visible file picker without an invisible stop.
 2. With at least three cues, grab the desktop reorder handle and confirm the source card visibly lifts, a dashed insertion target shows exactly where it will land, and neighboring cards shift while the pointer moves. Drop and confirm the new order persists.
 3. Open Edit cue on desktop and 320/390 px mobile widths. Confirm grouped controls, text/time inputs, selects, help copy, scrolling, and sticky Cancel/Save actions remain readable with no horizontal overflow.
 4. Export a playback HTML from at least three audio files. Confirm the filename is editable, the `.html` suffix is separate, an approximate output size is shown, and export progress is visible.
@@ -131,9 +131,12 @@ When the corresponding features land, extend this checklist rather than claiming
 - Verify dragging either range handle moves preview position to the adjusted boundary.
 
 
-## v1.0.0 Stable release checks
+## Stable release checks
 
-- Confirm the header and Help dialog show v1.0.0.
+- Open the final **About this app** disclosure in Help with Enter. Check version against `app.config.json`, build time in UTC, and the full MIT text against `LICENSE`. Scroll to the last line at 393 × 252. Test Escape, Close and backdrop dismissal; the page behind Help must not scroll.
+- Add a cue and scroll to the end on desktop. Check that the version, MIT notice and repository link clear the fixed player.
+- Edit a cue name without saving. Toggle Loop and Preview with Space and clear End and the shortcut with Enter. Check the editor stays open, the draft survives and Save persists it.
+- Assign a shortcut, enter Playback view and use the key. Verify the badge covers neither file size nor countdown. At 320 × 480, 393 × 252 and 480 × 320 check that the title and Stop remain visible, and that Fullscreen, Keep Screen On and hold-to-edit controls do not overlap the status.
 - Confirm the supplied favicon SVG matches the header icon and embedded favicon.
 - Confirm playback-range handles stay synchronized with Start/End fields.
 - Confirm drag reorder keeps visible numbering consistent before and after drop.

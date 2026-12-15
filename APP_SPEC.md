@@ -6,7 +6,7 @@ This file is the product contract for Music Cue Pad. User instructions override 
 
 - **Name:** Music Cue Pad
 - **Repository:** `ttomohisa/htmlapps-music-cue-pad`
-- **Current stable version:** v1.0.2
+- **Current stable version:** v1.0.3
 - **Initial stable release:** v1.0.0
 - **One-sentence purpose:** Register multiple local audio files and trigger the needed track immediately from large cue buttons.
 - **Primary users:** Event operators, presenters, teachers, performers, coaches, creators, and anyone who needs to trigger prepared audio quickly.
@@ -63,7 +63,7 @@ Separate audio assets from cues from the beginning.
 - v0.4 fields: `volume`, `fadeIn`, `fadeOut`
 - v0.7 field: `shortcut`
 
-One asset may be referenced by multiple cues in later versions without duplicating audio bytes.
+Duplicated cues share the source asset without duplicating audio bytes.
 
 ## 5. Supported input
 
@@ -145,7 +145,7 @@ Required behavior:
 - Reindex the `order` field after duplicate, delete/Undo, or reorder.
 - Cue-management controls must be separate from the large playback button so edit actions cannot accidentally trigger audio.
 - Long cue names must wrap safely and must not create horizontal scrolling at 320 CSS px.
-- The rename dialog must support keyboard use, Escape/backdrop cancellation, focus on the name field, and Enter-to-save when valid.
+- The cue editor must support keyboard use, Escape/backdrop cancellation, focus on the name field, and Enter-to-save when valid. Activating controls inside a dialog with Enter or Space must not count as a backdrop click or discard draft edits.
 - v0.2.0 remains session-only; reload still clears cues and audio.
 
 ### v0.2.0 non-goals
@@ -261,7 +261,7 @@ Required behavior:
 - Keep Screen On uses the Screen Wake Lock API only after explicit user action. It must degrade cleanly when unsupported, reacquire after visibility restoration when the user still requested it, and release when Live Mode ends.
 - Live Mode itself is not persisted. Reload always starts in edit mode even though audio/cue data continues to restore from IndexedDB.
 - Smartphone portrait layout must remain usable without horizontal scrolling at 320–390 CSS px. Live Mode may use a single cue column there to preserve large tap targets.
-- Short landscape viewports may hide nonessential header/master-volume chrome and use a denser multi-column cue grid so the fixed player does not cover the actionable cue area.
+- Short landscape viewports may hide nonessential header/master-volume chrome and use a denser multi-column cue grid. Keep the selected title and Stop visible, keep the toolbar actions separate from the status, and do not overlay keyboard shortcuts on file sizes or countdowns.
 - Fullscreen, Wake Lock, Live Mode, and remaining-time UI must not add runtime network access.
 
 ### v0.6.0 non-goals
@@ -333,7 +333,7 @@ Required behavior:
 - After at least one cue is present, the audio drop zone and its parent import panel become compact, show the localized ready/processing count, and keep file picking and drag-and-drop enabled. The import warning remains visible on failure.
 - The cue-list descriptive paragraph is removed as redundant; the grip's localized reordering explanation remains available to assistive technology, and full instructions remain in Help.
 - Cue deletion now opens a localized danger confirmation with the cue name. Cancel never changes the board, and pending confirmation cannot delete after board replacement; after confirmation, the existing time-limited Undo remains.
-- In-app Help uses an unversioned notes heading; hero title type sizes are fixed for both languages at each breakpoint.
+- The header contains the single Music Cue Pad heading and no version. Keep the name the same size across languages. A short lead explains one button per audio file. The desktop header adds a music/sound-effects subtitle. Below 621px, emphasize the file picker and omit file-drop hints in the panel and Help; preserve drop handling.
 - The Reset action must stay disabled during ZIP/HTML export; busy-state updates must refresh the storage panel as well as export buttons.
 - Stale writes queued before board reset or restore must drain the saving counter even when they are skipped. The first queued write that has already begun may complete before the replacement transaction; the later generation must never execute stale queued tasks.
 - Fade Stop may suspend while AudioContext resumes. Upon completion, it must revalidate the selected cue, fade token and fading state before muting or scheduling a stop. Editing preview must cancel any pending main audio-play intent before starting.
@@ -386,7 +386,7 @@ Technical exception text is not shown as the primary UI copy.
 - `connect-src 'none'` remains in the runtime CSP.
 - No runtime network request.
 - No cloud storage, tracking, or telemetry.
-- User audio remains in the browser/device unless the user explicitly exports a file in a later version.
+- User audio stays local. Explicitly exported backups and playback HTML include whole referenced audio files, not just the chosen playback ranges. The desktop footer's repository link only navigates on user action; no audio or settings are included in the URL.
 - “完全ローカル処理” may be shown because the runtime must not transmit user audio.
 
 ## 10. Persistence strategy
@@ -446,7 +446,7 @@ The implementation may use Base64-encoded embedded audio because HTML is a text 
 - Cue buttons must have comfortable touch targets.
 - Long filenames and cue names must wrap or truncate safely without widening the page.
 - The active-player bar may be fixed to the bottom, but body padding must prevent content from being covered.
-- At widths up to 620 CSS px and heights up to 480 CSS px, the fixed player is capped at half the dynamic viewport height and scrolls internally without hiding controls. Page and toast clearance use the same cap; compact Live landscape keeps its smaller 134px cap when applicable.
+- At widths up to 620 CSS px and heights up to 480 CSS px, the editor player stays in document flow. Live Mode keeps a fixed player capped at half the dynamic viewport height (at most 134px in landscape). Put Stop before the timeline so it does not require scrolling.
 - v0.6.0 Live Mode should emphasize large cue buttons and hide editing controls.
 - Landscape must remain usable.
 
@@ -482,7 +482,7 @@ Future dependencies should be added only if they materially reduce implementatio
 
 ## 16. Acceptance criteria
 
-- `app.config.json` identifies Music Cue Pad v1.0.2.
+- The version shown in Help and the desktop footer matches `app.config.json`.
 - Source is based on the current provided htmlapps-template and preserves its build placeholders/contracts.
 - At least 10 valid local audio files can be added in one selection.
 - Each accepted file receives a visible cue button.
@@ -493,7 +493,7 @@ Future dependencies should be added only if they materially reduce implementatio
 - Playback progress and elapsed / total time update.
 - Unsupported/decode-failed files do not break valid cues.
 - The interface works at 320–390 px without horizontal page scrolling.
-- With ready cues at 393 × 252 CSS px, Help remains clickable above the player, every transport control is reachable by inner scrolling and Tab, and Delete Undo stays within the viewport. Tall/desktop layouts and compact Live landscape controls retain their existing arrangement.
+- With ready cues at 393 × 252 CSS px, Help is clickable in the editor, every transport control is reachable by scrolling and Tab, and Delete Undo stays within the viewport. In Live Mode, the current cue title, Stop and hold-to-edit controls fit without horizontal scrolling.
 - Japanese and English can be switched without reload. The header shows EN in Japanese and JA in English, with the target language named in a localized accessible label and tooltip; Help and the local-processing badge remain localized.
 - `connect-src 'none'` remains present.
 - No runtime external resource is introduced.
@@ -637,7 +637,7 @@ The upper-right help dialog must always describe the current released behavior, 
 - current persistence behavior,
 - privacy/local-processing behavior,
 - format/browser limitations,
-- important data-loss risks once persistence is added.
+- important data-loss risks and how to make a backup.
 
 The final help item and close control must remain reachable on narrow/short smartphone viewports.
 
@@ -645,7 +645,7 @@ An open native modal locks background scrolling on both the document root and bo
 
 ## Mobile footer and Help build information
 
-- Hide only the informational page footer at the existing 620px smartphone breakpoint. Preserve functional bottom controls.
-- Keep the existing build information as the final item of Help’s independently scrollable body, with its unique IDs and localization unchanged. Build information remains available at every width. Preserve its existing Live Mode hiding. Native disclosure keyboard clicks inside Help must not dismiss it as backdrop clicks.
+- Above 620px the footer shows the version, MIT License and GitHub repository link. At the bottom of the page the link must clear the fixed player. Hide the informational footer at or below 620px but preserve functional bottom controls.
+- End the independently scrollable Help body with “アプリ情報” / “About this app”: version, MIT License, build time in UTC and expandable full license text. Keep it accessible at every width outside Live Mode. Keyboard activation of either disclosure must not dismiss Help.
 - Use “Fully local processing” for the exact 完全ローカル処理 label; preserve detailed privacy explanations.
 - Focused PR Chromium checks cover the official generated variants in JA/EN at desktop, breakpoint, narrow and short sizes, final Help reachability, badge overflow, dismissal, errors and runtime network. Keep four screenshots plus failure evidence. These layout checks are not a new full main-flow audit.

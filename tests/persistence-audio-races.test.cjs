@@ -173,9 +173,9 @@ test('back/forward cache pagehide retains audio URLs, media source, and IndexedD
     persistenceDb: db, audioContext: graph,
   });
   const start = source.indexOf("      window.addEventListener('pagehide', event => {");
-  const end = source.indexOf("\n      $('#versionBadge')", start);
+  const end = source.indexOf("\n      });", start);
   assert.ok(start >= 0 && end > start, 'pagehide listener present');
-  vm.runInContext(source.slice(start, end), context);
+  vm.runInContext(source.slice(start, end + "\n      });".length), context);
   events.get('pagehide')({ persisted: true });
   assert.equal(audio.src, 'blob:track-a');
   assert.deepEqual(revoked, []);
