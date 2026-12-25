@@ -653,7 +653,15 @@ An open native modal locks background scrolling on both the document root and bo
 
 ## Mobile footer and Help build information
 
-- Above 620px the footer shows the version, MIT License and GitHub repository link. At the bottom of the page the link must clear the fixed player. Hide the informational footer at or below 620px but preserve functional bottom controls.
+- Above 820px the footer shows the version, MIT License and GitHub repository link. At the bottom of the page the link must clear the fixed player. Hide the informational footer at or below 820px but preserve functional bottom controls.
 - End the independently scrollable Help body with “アプリ情報” / “About this app”: version, MIT License, build time in UTC and expandable full license text. Keep it accessible at every width outside Live Mode. Keyboard activation of either disclosure must not dismiss Help.
 - Use “Fully local processing” for the exact 完全ローカル処理 label; preserve detailed privacy explanations.
 - Focused PR Chromium checks cover the official generated variants in JA/EN at desktop, breakpoint, narrow and short sizes, final Help reachability, badge overflow, dismissal, errors and runtime network. Keep four screenshots plus failure evidence. These layout checks are not a new full main-flow audit.
+
+## Offline application information
+
+- Keep the app title, language switch and Help in the header. Use the desktop footer for the version, the app license and the configured GitHub link. At 820 CSS pixels or less hide the informational footer, preserving controls and operational notices.
+- Finish Help with a collapsed **アプリ情報 / About this app** section. Show the same release version, a UTC build timestamp and the original license. Keep the source address readable offline. A repository link opens only at the user's request.
+- Copy only the public app name, version, build time, variant and source revision when available. If clipboard access fails, offer the same text for manual copying. Never read the clipboard or include file paths or user input in this operation.
+- Test both languages with a keyboard, a narrow viewport and a clean offline browser. Verify the last line of the license is reachable, Escape closes Help and keyboard focus returns to the trigger.
+- Keep `src/app-info.json` aligned with `LICENSE`, the repository configuration and the actual distributed components. The builder reads these files locally through `scripts/expand-app-info.ps1`. Review the original attribution, license, notice, applicable source and distribution terms before changing a component or its recorded digest. Bundled text hashes use UTF-8 without BOM, trimmed and with LF line endings.

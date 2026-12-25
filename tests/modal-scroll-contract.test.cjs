@@ -43,7 +43,7 @@ test('About is the final Help body item and includes the project license', () =>
   const help = source.match(/<dialog\b[^>]*id="helpDialog"[^>]*>([\s\S]*?)<\/dialog>/)?.[1] || '';
   assert.doesNotMatch(main, /data-i18n="buildInfo"|id="buildInfo"/);
   assert.doesNotMatch(source.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/)[0], /id="buildInfo"/);
-  assert.match(help, /<details class="build-details">\s*<summary>\s*<svg class="about-icon"[\s\S]*?<span data-i18n="buildInfo">[\s\S]*?<\/details>\s*(?:<!-- APP:HELP:END -->\s*)?<\/div>\s*$/);
+  assert.match(help, /<details data-bk-about class="build-details">\s*<summary>\s*<svg class="about-icon"[\s\S]*?<span data-i18n="buildInfo">[\s\S]*?<\/details>\s*(?:<!-- APP:HELP:END -->\s*)?<\/div>\s*$/);
   assert.match(help, /<dd>MIT License<\/dd>/);
   const license = fs.readFileSync(path.join(__dirname, '../LICENSE'), 'utf8').trim().replace(/\r\n/g, '\n');
   assert.equal(help.match(/<pre [^>]*id="appLicenseText">([\s\S]*?)<\/pre>/)[1].trim().replace(/\r\n/g, '\n'), license);
