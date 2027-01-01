@@ -92,7 +92,8 @@ For GitHub Pages, the initial page request is expected. After the HTML has loade
 6. Compare the positions of neighboring buttons in Playback view before playback, while playing, while paused and when switching cues. Include a long title and a shortcut. Confirm the duration and countdown share the same space.
 7. With a valid WAV and a malformed WAV, attempt each kind of export. Expect an unavailable-audio message, not a 250 MiB warning, no download, and a playable good cue. Remove the failed cue and retry.
 8. On a 393 × 252 screen, open the exported player, reach and play the last cue, pause and stop it. No editor, search dialog, or external request should appear.
-9. Hold Enter while confirming a result and let the playing cue finish. The target should retain focus without starting. With a delayed play promise, tap Resume then Pause quickly and confirm playback stays paused at the same position.
+9. With 101 cues, play cue 2 and hold Enter to jump to `#73`. Let cue 2 finish. Cue 73 should remain focused and visible between the header and player without starting. Check that cue 2 remains selected and Play next still names cue 3. Repeat after cancelling the editor for cue 2 and after saving a shortcut and entering Playback view.
+10. With a delayed play promise, tap Resume then Pause quickly and confirm playback stays paused at the same position.
 
 ## Audio Control regression checks
 
@@ -118,7 +119,7 @@ For GitHub Pages, the initial page request is expected. After the HTML has loade
 
 ## v0.9.1 Player Export / UX checks
 
-1. Check both languages at 620px and 621px. Keep one Music Cue Pad heading, no version badge, and visible language and Help buttons. Only above 620px show the subtitle, local-processing badge, file-drop hints and informational footer. Tab from Help to the visible file picker without an invisible stop.
+1. Check both languages at 620, 621, 700, 820 and 821 CSS px. Keep one Music Cue Pad heading, no version badge, and visible language and Help buttons. Show the subtitle and file-drop hints above 620px. Show the local-processing badge and informational footer only above 820px. With audio loaded, scroll to the bottom and check the export size or footer link clears the fixed player. Tab from Help to the visible file picker without an invisible stop.
 2. With at least three cues, grab the desktop reorder handle and confirm the source card visibly lifts, a dashed insertion target shows exactly where it will land, and neighboring cards shift while the pointer moves. Drop and confirm the new order persists.
 3. Open Edit cue on desktop and 320/390 px mobile widths. Confirm grouped controls, text/time inputs, selects, help copy, scrolling, and sticky Cancel/Save actions remain readable with no horizontal overflow.
 4. Export a playback HTML from at least three audio files. Confirm the filename is editable, the `.html` suffix is separate, an approximate output size is shown, and export progress is visible.
@@ -147,11 +148,12 @@ node scripts/cue-jump.browser.cjs
 node scripts/edit-preview.browser.cjs
 ```
 
-The first two are also run in PR validation. The other two exercise finding cues on a large board and measure the preview signal after Master volume using generated WAV audio. They do not verify speakers, microphones or physical mobile devices.
+PR validation runs the first three checks, including the 101-cue search and playback regression. The optional editor test measures the preview signal after Master volume using generated WAV audio. These tests do not verify speakers, microphones or physical mobile devices.
 
 ## Stable release checks
 
 - Open the final **About this app** disclosure in Help with Enter. Check version against `app.config.json`, build time in UTC, and the full MIT text against `LICENSE`. Scroll to the last line at 393 × 252. Test Escape, Close and backdrop dismissal; the page behind Help must not scroll.
+- Build from a clean checkout. In both variants and `music-cue-pad.html`, verify the displayed source address and link end in `/tree/<build commit SHA>`. Check that Copy version info includes that SHA and the correct variant (`readable` or `self-extract`). With clipboard access denied, verify the same text can be copied manually. A build from a source archive should link to the repository and omit the SHA.
 - Add a cue and scroll to the end on desktop. Check that the version, MIT notice and repository link clear the fixed player.
 - Edit a cue name without saving. Toggle Loop and both preview controls with Space and clear End and the shortcut with Enter. Check the editor stays open, the draft survives and Save persists it.
 - Assign a shortcut, enter Playback view and use the key. Verify shortcut badges do not cover the duration, countdown or title. At 320 × 480, 393 × 252 and 480 × 320 check that the title and Stop remain visible, and that Fullscreen, Keep Screen On and hold-to-edit controls do not overlap the status.

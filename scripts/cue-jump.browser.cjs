@@ -20,6 +20,7 @@ async function run(browser, file, locale) {
   const page = await context.newPage();
   const failures = [];
   page.on('pageerror', e => failures.push(e.message));
+  page.on('console', message => { if (message.type() === 'error') failures.push(message.text()); });
   page.on('request', req => { if (/^https?:/.test(req.url())) failures.push(req.url()); });
   await page.goto(pathToFileURL(file).href);
   const jump = page.locator('#cueJumpButton');
@@ -34,7 +35,7 @@ async function run(browser, file, locale) {
     name: (names.get(i + 1) || 'Clip ' + (i + 1)) + '.wav', mimeType: 'audio/wav', buffer: i < 2 ? wav(90) : short
   }));
   await page.locator('#audioInput').setInputFiles(files);
-  await page.waitForFunction(() => document.querySelectorAll('#cueGrid .cue-play:enabled').length === 101);
+  await page.waitForFunction(() => document.querySelectorAll('#cueGrid .cue-play:enabled').length === 101, null, {timeout: 90000});
   const originalOrder = await page.locator('#cueGrid .cue-name').allTextContents();
   assert.equal(await jump.getAttribute('aria-label'), locale === 'ja' ? '再生ボタンへ移動' : 'Jump to cue');
   const checkTarget = async number => {
@@ -56,6 +57,33 @@ async function run(browser, file, locale) {
     assert.ok(info.focused && info.width > 0 && info.top >= info.header && info.top < info.player, JSON.stringify(info));
     if (number >= 73) assert.ok(info.scrollY > 1000, JSON.stringify(info));
     assert.equal(info.overflow, false);
+    return info;
+  };
+  const finishAfterJump = async (name, scenario) => {
+    await page.waitForFunction(() => !document.querySelector('#fadeStopButton').disabled);
+    assert.equal(await page.locator('#nowName').textContent(), name);
+    const next = await page.locator('#nextCueName').textContent();
+    assert.ok(next.includes(originalOrder[originalOrder.indexOf(name) + 1]), next);
+    await jump.press('Enter');
+    await input.fill('#73');
+    await page.keyboard.down('Enter');
+    const before = await checkTarget(73);
+    await page.locator('#timelineSlider').evaluate(slider => {
+      slider.value = String(Number(slider.max) - .08);
+      slider.dispatchEvent(new Event('input'));
+    });
+    await page.waitForFunction(ended => document.querySelector('#nowState').textContent === ended,
+      locale === 'ja' ? '再生完了' : 'Finished');
+    // The grid has been rebuilt. Repeating Enter must not play the focused cue.
+    await page.keyboard.down('Enter');
+    await page.keyboard.up('Enter');
+    const after = await checkTarget(73);
+    assert.ok(after.bottom <= after.player, JSON.stringify(after));
+    assert.equal(after.scrollY, before.scrollY, scenario);
+    assert.equal(await page.locator('#nowName').textContent(), name);
+    assert.equal(await page.locator('#nextCueName').textContent(), next);
+    assert.equal(await page.locator('.cue-play[aria-pressed="true"]').count(), 0);
+    console.log(file, locale, scenario, 'OK');
   };
 
   await jump.press('Enter');
@@ -73,15 +101,23 @@ async function run(browser, file, locale) {
   assert.equal(await page.locator('.cue-card.is-active').count(), 0);
   await page.keyboard.press('ArrowRight');
   assert.equal(await page.locator('.cue-play:focus .cue-order').textContent(), '93');
-  await page.locator('.cue-card').nth(1).locator('.cue-tool-button').nth(1).press('Enter');
+  await page.locator('#nextCueButton').press('Enter');
+  await finishAfterJump('Intro', 'end before opening editor');
+  const editBreak = page.locator('.cue-card').nth(1).locator('.cue-tool-button').nth(1);
+  await editBreak.press('Enter');
+  await page.locator('#cancelCueEditButton').press('Enter');
+  await page.locator('#nextCueButton').press('Enter');
+  await finishAfterJump('Break', 'end after cancelling editor');
+  await editBreak.press('Enter');
   await page.locator('#cueNameInput:focus').waitFor();
   await page.locator('#cueShortcutInput').press('n');
   assert.equal(await page.locator('#cueShortcutInput').inputValue(), 'N');
   await page.locator('#saveCueEditButton').press('Enter');
   await page.locator('#masterVolumeSlider').fill('42');
-  await page.locator('#nextCueButton').press('Enter');
+  await page.locator('#cueGrid .cue-play').first().press('Enter');
   // aria-pressed also covers a pending play intent. Snapshot only once playback is advancing.
-  await page.waitForFunction(() => Number(document.querySelector('#timelineSlider').value) > 0);
+  await page.waitForFunction(() => !document.querySelector('#fadeStopButton').disabled &&
+    Number(document.querySelector('#timelineSlider').value) > 0);
   const snapshot = async () => page.evaluate(() => [
     document.querySelector('#nowName').textContent, document.querySelector('#nowState').textContent,
     document.querySelector('#nextCueName').textContent, document.querySelector('#masterVolumeSlider').value,
@@ -139,24 +175,7 @@ async function run(browser, file, locale) {
     }
   }
   await page.keyboard.press('n');
-  assert.equal(await page.locator('#nowName').textContent(), 'Break');
-  // If the playing cue finishes during a held Enter, the grid is rebuilt. Repeat
-  // events must not start the newly focused cue, even after that rebuild.
-  await page.waitForFunction(() => Number(document.querySelector('#timelineSlider').value) > 0);
-  await jump.press('Enter');
-  await input.fill('#73');
-  await page.keyboard.down('Enter');
-  await checkTarget(73);
-  await page.locator('#timelineSlider').evaluate(slider => {
-    slider.value = String(Number(slider.max) - .08);
-    slider.dispatchEvent(new Event('input'));
-  });
-  await page.waitForFunction(() => !document.querySelector('.cue-play[aria-pressed="true"]'));
-  await page.keyboard.down('Enter');
-  await page.keyboard.up('Enter');
-  await checkTarget(73);
-  assert.equal(await page.locator('#nowName').textContent(), 'Break');
-  assert.equal(await page.locator('.cue-play[aria-pressed="true"]').count(), 0);
+  await finishAfterJump('Break', 'end in Playback view after saving shortcut');
   assert.deepEqual(failures, []);
   await context.close();
 }

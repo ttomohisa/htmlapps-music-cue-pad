@@ -203,6 +203,9 @@ $wrapper = @"
       document.open("text/html", "replace");
       document.write(html);
       document.close();
+      // Identify the wrapper in copied version info without changing the gzip payload.
+      const info = document.querySelector("[data-bk-info]");
+      if (info) info.dataset.variant = "self-extract";
     };
 
     unpack().catch(fail);

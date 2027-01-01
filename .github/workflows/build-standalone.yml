@@ -9,6 +9,7 @@ on:
       - "src/**"
       - "music-cue-pad.html"
       - "assets/favicon.svg"
+      - "LICENSE"
       - "tests/**"
       - "scripts/**"
       - "app.config.json"

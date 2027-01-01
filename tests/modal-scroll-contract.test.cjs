@@ -29,14 +29,15 @@ for (const ancestor of ['html', 'body']) {
 function mobileHelpMedia(width) {
   const css = source.match(/<style>([\s\S]*?)<\/style>/)[1];
   const marker = new RegExp('@media\\s*\\(max-width:\\s*' + width + 'px\\)\\s*\\{').exec(css);
-  assert.ok(marker, 'existing smartphone media query');
+  assert.ok(marker, 'existing media query at ' + width + 'px');
   const start = marker.index + marker[0].length;
   let depth = 1, end = start;
   while (depth && end < css.length) { if (css[end] === '{') depth++; if (css[end] === '}') depth--; end++; }
   return css.slice(start, end - 1);
 }
-test('informational footer hides at 620px without hiding functional controls', () => {
-  assert.match(mobileHelpMedia(620), /(?:^|[}])\s*footer\s*\{[^}]*display:\s*none/);
+test('the informational footer and local-processing badge hide together at 820px', () => {
+  assert.match(mobileHelpMedia(820), /(?:^|[}])\s*\[data-bk-footer\]\s*,\s*\.local-badge\s*\{[^}]*display:\s*none/);
+  assert.doesNotMatch(mobileHelpMedia(620), /\bfooter\b|\.local-badge\b/);
 });
 test('About is the final Help body item and includes the project license', () => {
   const main = source.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] || '';
@@ -44,9 +45,10 @@ test('About is the final Help body item and includes the project license', () =>
   assert.doesNotMatch(main, /data-i18n="buildInfo"|id="buildInfo"/);
   assert.doesNotMatch(source.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/)[0], /id="buildInfo"/);
   assert.match(help, /<details data-bk-about class="build-details">\s*<summary>\s*<svg class="about-icon"[\s\S]*?<span data-i18n="buildInfo">[\s\S]*?<\/details>\s*(?:<!-- APP:HELP:END -->\s*)?<\/div>\s*$/);
-  assert.match(help, /<dd>MIT License<\/dd>/);
+  assert.ok(help.includes(process.env.MUSIC_CUE_SOURCE ? '<dd>MIT License</dd>' : '<dd><!--BK:LICENSE--></dd>'));
   const license = fs.readFileSync(path.join(__dirname, '../LICENSE'), 'utf8').trim().replace(/\r\n/g, '\n');
-  assert.equal(help.match(/<pre [^>]*id="appLicenseText">([\s\S]*?)<\/pre>/)[1].trim().replace(/\r\n/g, '\n'), license);
+  const original = help.match(/<pre [^>]*id="appLicenseText">([\s\S]*?)<\/pre>/)[1].replace(/\r\n/g, '\n');
+  assert.equal(original, process.env.MUSIC_CUE_SOURCE ? license.replaceAll('"', '&quot;') : '<!--BK:ORIGINAL-->');
   for (const id of ['buildVersion', 'builtAt', 'appLicenseText']) assert.equal(source.split(`id="${id}"`).length, 2, id);
 });
 

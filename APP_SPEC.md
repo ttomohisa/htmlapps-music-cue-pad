@@ -327,11 +327,12 @@ Required behavior:
 ## Current v1.1.0 UX and release contract
 
 - In editing and Playback view, the player can locate a cue by its current number or a partial display name. Selecting a result moves focus and scrolls to the cue without playing, pausing, seeking, changing the selected cue, advancing Next, reordering, or writing the board. Prioritize exact numbers, keep name matches in board order and distinguish duplicates by number. Escape dismisses the finder without stopping audio. The separate exported HTML is playback-only and has no finder.
+- When the current cue finishes, preserve the focused search result and the board's scroll position, including after closing the editor. Keep the result visible between the header and player unless the user has scrolled away. Holding Enter across the redraw must never trigger the result.
 - In the editor, Preview source plays from the preview cursor at Master volume without applying cue settings. Preview settings starts at the unsaved Start and applies the draft End, cue volume multiplied by Master, fades and Loop. Both previews respect a zero Master setting. Invalid ranges cannot be auditioned as a cue. While previewing settings, gain, fades and Loop update live. Seeking or changing the range stops that preview.
 - Previewing pauses any pending or active main playback without seeking or resuming it. Switching preview modes, closing or saving the editor, changing boards and leaving the page must not allow a stale play request to keep sounding. Auditioning itself writes no metadata.
 - In Playback view the duration and remaining time share a reserved slot. Starting, pausing or switching cues and the final countdown must not move neighboring buttons or cover the shortcut. Keep the idle player compact, with the finder and Play next available before selection.
 - Separate on-device storage, editable backup and playback HTML actions. Keep the destructive Delete all action distinct from everyday save and restore actions. A short phone in landscape must still have a usable cue area in the exported HTML.
-- Mobile (at or below 620 CSS px) hides the local-processing badge, stacks cue section controls, and gives Master volume a label/value row plus a full-width range input.
+- Mobile (at or below 620 CSS px) stacks cue section controls and gives Master volume a label/value row plus a full-width range input.
 - The cue editor and destructive confirmation dialogs remain horizontally centered on phones and within the viewport.
 - Backup actions use short single-line button text and full localized accessible names.
 - Fixed player clearance on phone screens uses the observed rendered transport height, including Live Mode, so the bottom of the backup panel or last cue remains scrollable above the transport.
@@ -653,15 +654,17 @@ An open native modal locks background scrolling on both the document root and bo
 
 ## Mobile footer and Help build information
 
-- Above 820px the footer shows the version, MIT License and GitHub repository link. At the bottom of the page the link must clear the fixed player. Hide the informational footer at or below 820px but preserve functional bottom controls.
+- In edit mode, show the local-processing badge and informational footer only above 820 CSS px. The footer shows the version, app license and GitHub repository link. At the bottom of the page, keep the footer link or, when the footer is hidden, the last export details above the fixed player.
 - End the independently scrollable Help body with “アプリ情報” / “About this app”: version, MIT License, build time in UTC and expandable full license text. Keep it accessible at every width outside Live Mode. Keyboard activation of either disclosure must not dismiss Help.
 - Use “Fully local processing” for the exact 完全ローカル処理 label; preserve detailed privacy explanations.
 - Focused PR Chromium checks cover the official generated variants in JA/EN at desktop, breakpoint, narrow and short sizes, final Help reachability, badge overflow, dismissal, errors and runtime network. Keep four screenshots plus failure evidence. These layout checks are not a new full main-flow audit.
 
 ## Offline application information
 
-- Keep the app title, language switch and Help in the header. Use the desktop footer for the version, the app license and the configured GitHub link. At 820 CSS pixels or less hide the informational footer, preserving controls and operational notices.
+- Keep the app title, language switch and Help in the header. Generate both license labels from `src/app-info.json`, the license text from `LICENSE` and the footer link from the configured repository.
 - Finish Help with a collapsed **アプリ情報 / About this app** section. Show the same release version, a UTC build timestamp and the original license. Keep the source address readable offline. A repository link opens only at the user's request.
+- When the build inputs match a clean Git revision, include its full SHA and point the source address to that commit's tree. With modified inputs or no Git metadata, omit the revision and link to the repository. The tracked HTML records the source commit used to build it.
+- Identify the readable and self-extracting distributions as `readable` and `self-extract` in copied version info. The loader sets its variant after unpacking so the embedded HTML still matches the readable file byte for byte.
 - Copy only the public app name, version, build time, variant and source revision when available. If clipboard access fails, offer the same text for manual copying. Never read the clipboard or include file paths or user input in this operation.
 - Test both languages with a keyboard, a narrow viewport and a clean offline browser. Verify the last line of the license is reachable, Escape closes Help and keyboard focus returns to the trigger.
 - Keep `src/app-info.json` aligned with `LICENSE`, the repository configuration and the actual distributed components. The builder reads these files locally through `scripts/expand-app-info.ps1`. Review the original attribution, license, notice, applicable source and distribution terms before changing a component or its recorded digest. Bundled text hashes use UTF-8 without BOM, trimmed and with LF line endings.

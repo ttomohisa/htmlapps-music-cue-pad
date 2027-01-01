@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased
+
+### 日本語
+
+- 曲の編集画面を開いたあとでも、再生が終わったときに検索で移動したボタンのフォーカスとスクロール位置を保つようにしました。
+- ヘルプの「アプリ情報」で、バージョン、生成日時、ライセンス全文、ソースコードの入手先をオフラインで確認できます。ビルド元のコミットが分かる場合は、そのソースに直接リンクします。
+- 「バージョン情報をコピー」ボタンを追加しました。配布形式と取得できたコミット ID を含む公開情報をコピーできます。クリップボードが使えないときは手動でコピーできます。
+- パソコンのフッターにバージョンと本体ライセンスを表示します。画面幅が 820px 以下ではフッターと「完全ローカル処理」バッジを隠し、書き出しサイズがプレイヤーに隠れないようにしました。
+
+### English
+
+- Keep focus and scroll position on the cue found in search when playback finishes, even after opening the cue editor.
+- View the version, build time, full license and source address offline in Help under **About this app**. The source link goes directly to the build's commit when available.
+- Use the new **Copy version info** button to copy public build details, including the distribution variant and available commit ID. When clipboard access is unavailable, select and copy the text manually.
+- Show the version and app license in the desktop footer. At widths up to 820px, hide the footer and **Fully local processing** badge and keep the export size visible above the player.
+
 ## v1.1.0
 
 ### 日本語
@@ -72,12 +88,7 @@
 - Keep the background page still while a native modal is open, preserving the existing Help/editor/confirmation layouts and local-processing shield.
 - Add bilingual Help guidance and CSS contracts for root/body modal scroll locking, wired into repository and distributed-runtime checks. Native wheel, dismissal, focus and content-reachability checks remain separate.
 
-## Unreleased
-
-- PCのフッターに版と本体ライセンスを表示。ヘルプ末尾から版、ソースコードの入手先、ライセンス原文をオフラインで確認できるようにしました。
-- 公開ビルド情報をコピーするボタンを追加。クリップボードが使えない場合は手動でコピーできます。
-
-### v1.0.1 header consistency
+## v1.0.1 header consistency
 
 - Standardize the language switcher to EN / JA, with localized target-language labels and tooltips; retain localized Help and fully local processing copy.
 - Add executable header, repeated-toggle and preference-reload regressions for source and all distributed runtimes.
