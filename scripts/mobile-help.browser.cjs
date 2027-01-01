@@ -6,7 +6,9 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright');
 const buildSelector = 'details.build-details';
-const version = require('../app.config.json').version;
+const { name, version, repository } = require('../app.config.json');
+const project = `https://github.com/${repository.owner}/${repository.name}`;
+const license = fs.readFileSync(path.join(__dirname, '../LICENSE'), 'utf8').trim().replace(/\r\n/g, '\n');
 
 async function main() {
   const results = path.resolve(__dirname, '..', 'test-results', 'mobile-help');
@@ -15,7 +17,7 @@ async function main() {
   try {
     for (const file of ['dist/index.html', 'dist/index.self-extract.html', 'music-cue-pad.html']) {
       for (const language of ['ja', 'en']) {
-        for (const [width, height] of [[1360, 900], [621, 568], [620, 568], [360, 640], [320, 568], [393, 252]]) {
+        for (const [width, height] of [[1360, 900], [821, 568], [820, 568], [700, 568], [621, 568], [620, 568], [360, 640], [320, 568], [393, 252]]) {
           const context = await browser.newContext({ viewport: { width, height }, locale: language, reducedMotion: 'reduce' });
           const page = await context.newPage();
           const errors = [], requests = [];
@@ -28,7 +30,7 @@ async function main() {
             await page.locator('#helpButton').waitFor();
             if (await page.locator('html').getAttribute('lang') !== language) await page.locator('#languageButton').click();
             assert.equal(await page.locator('[data-i18n="localBadge"]').textContent(), language === 'en' ? 'Fully local processing' : '完全ローカル処理', label);
-            assert.equal(await page.locator('.local-badge').isVisible(), page.viewportSize().width > 820 && (width > 620), label + ': desktop-only badge');
+            assert.equal(await page.locator('.local-badge').isVisible(), width > 820, label + ': desktop-only badge');
             if (await page.locator('.local-badge').isVisible()) assert.ok(await page.locator('.local-badge').evaluate(el => {
               const box = el.getBoundingClientRect();
               const range = document.createRange();
@@ -37,7 +39,7 @@ async function main() {
                 && [...range.getClientRects()].every(rect => rect.left >= box.left - 1 && rect.right <= box.right + 1 && rect.top >= box.top - 1 && rect.bottom <= box.bottom + 1);
             }), label + ': badge text fits');
             assert.equal(await page.locator('main').locator(buildSelector).count(), 0, label);
-            assert.equal(await page.locator('footer').isVisible(), page.viewportSize().width > 820, label);
+            assert.equal(await page.locator('[data-bk-footer]').isVisible(), width > 820, label + ': informational footer');
 
             assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), label + ': page width');
             assert.equal(await page.locator('#heroTitle, #versionBadge').count(), 0, label + ': no duplicate heading or version badge');
@@ -147,6 +149,13 @@ async function main() {
             await finalItem.focus();
             await page.keyboard.press('Enter');
             assert.ok(await body.locator('#appLicenseText').isVisible(), label + ': license expands without dismissing Help');
+            assert.equal(await body.locator('#appLicenseText').textContent(), license, label + ': original license');
+            const info = await body.locator('[data-bk-info]').evaluate(el => ({ ...el.dataset }));
+            const variant = file.endsWith('.self-extract.html') ? 'self-extract' : 'readable';
+            assert.equal(info.variant, variant, label + ': distribution variant');
+            const source = info.revision ? project + '/tree/' + info.revision : project;
+            assert.equal(await body.locator('[data-bk-source]').getAttribute('href'), source, label + ': source link');
+            assert.equal(await body.locator('[data-bk-source]').textContent(), source, label + ': offline source address');
             assert.ok(await body.evaluate(el => {
               el.scrollTop = el.scrollHeight;
               const range = document.createRange();
@@ -158,6 +167,14 @@ async function main() {
               return lastLine && lastLine.top >= box.top - 1 && lastLine.bottom <= box.bottom + 1
                 && el.scrollWidth <= el.clientWidth + 1;
             }), label + ': final license line reachable');
+            if (width === 393) {
+              // Exercise the offline fallback even on systems that allow clipboard writes.
+              await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }));
+              await body.locator('[data-bk-copy]').press('Enter');
+              const selection = body.locator('[data-bk-select]');
+              await selection.waitFor({ state: 'visible' });
+              assert.equal(await selection.inputValue(), [name, 'v' + version, info.built, variant, info.revision].filter(Boolean).join(' / '), label + ': public version info');
+            }
             const beforeScroll = await page.evaluate(() => scrollY);
             await page.mouse.move(2, Math.floor(height / 2));
             await page.mouse.wheel(0, 400);
@@ -171,7 +188,7 @@ async function main() {
             await page.locator('#helpButton').click();
             await page.mouse.click(2, Math.floor(height / 2));
             assert.equal(await page.locator('#helpDialog').isVisible(), false, label + ': backdrop');
-            if (file === 'dist/index.html' && language === 'en' && width === 1360) {
+            if (file === 'dist/index.html' && language === 'en' && [621, 700, 820, 821, 1360].includes(width)) {
               // A tiny synthetic silent WAV enables the real Live Mode control, without playback or permissions.
               const wav = Buffer.alloc(1644);
               wav.write('RIFF', 0); wav.writeUInt32LE(1636, 4); wav.write('WAVEfmt ', 8);
@@ -180,12 +197,14 @@ async function main() {
               wav.writeUInt16LE(2, 32); wav.writeUInt16LE(16, 34); wav.write('data', 36); wav.writeUInt32LE(1600, 40);
               await page.locator('#audioInput').setInputFiles({name:'layout-silence.wav',mimeType:'audio/wav',buffer:wav});
               await page.locator('#enterLiveModeButton:not([disabled])').waitFor();
-              await page.waitForFunction(() => {
+              await page.waitForFunction(selector => {
                 // Scroll after each layout update, including the new player's measured bottom padding.
                 window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
-                const link = document.querySelector('footer a').getBoundingClientRect();
-                return link.bottom <= document.querySelector('#playerBar').getBoundingClientRect().top && link.top >= document.querySelector('header').getBoundingClientRect().bottom;
-              }, null, { timeout: 3000 });
+                const last = document.querySelector(selector).getBoundingClientRect();
+                return last.height > 0 && last.bottom <= document.querySelector('#playerBar').getBoundingClientRect().top && last.top >= document.querySelector('header').getBoundingClientRect().bottom;
+              }, width > 820 ? 'footer a' : '#playerExportEstimate', { timeout: 3000 });
+            }
+            if (file === 'dist/index.html' && language === 'en' && width === 1360) {
               await page.locator('#enterLiveModeButton').click();
               assert.ok(await page.locator('body').evaluate(el => el.classList.contains('live-mode')), label);
               assert.equal(await page.locator(buildSelector).evaluate(el => getComputedStyle(el).display), 'none', label + ': Live Mode build hiding preserved');

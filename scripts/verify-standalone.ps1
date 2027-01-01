@@ -18,6 +18,7 @@ if (-not (Test-Path $Path)) { throw "HTML file not found: $Path" }
 $html = Get-Content -Raw -Encoding UTF8 $Path
 
 $checks = @(
+  @{ Message = "Unresolved app information marker"; Failed = $html.Contains('<!--BK:') },
   @{ Message = "HTML document marker is missing"; Failed = -not $html.TrimStart().StartsWith("<!doctype html>", [StringComparison]::OrdinalIgnoreCase) },
   @{ Message = "Viewport metadata is missing"; Failed = $html -notmatch '<meta\s+name=["'']viewport["'']' },
   @{ Message = "An external script URL remains"; Failed = $html -match '<script[^>]+src\s*=\s*["'']https?://' },

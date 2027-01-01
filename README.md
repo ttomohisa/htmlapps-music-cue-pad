@@ -44,7 +44,7 @@ Just [open the demo](https://ttomohisa.github.io/htmlapps-music-cue-pad/). No in
 3. Copy the generated `dist/index.html` or `dist/index.self-extract.html` wherever you need it.
 4. Open the file later without installing Music Cue Pad.
 
-The default build also refreshes the tracked `music-cue-pad.html` release. Builds with an explicit `-OutputPath` leave it unchanged. After editing source, run the default build before `scripts/check-repository.ps1`; the check rejects stale root releases and runs the Node.js development tests.
+The default build also refreshes the tracked `music-cue-pad.html` release. Builds with an explicit `-OutputPath` leave it unchanged. To update the tracked file, commit the source changes first, run the default build and `scripts/check-repository.ps1`, then commit the generated HTML. This records the source commit in Help. Builds from a source archive or modified inputs omit the commit ID.
 
 The current app has no third-party runtime dependency. Python, Node.js, and a local web server are not required for normal use.
 
@@ -54,7 +54,7 @@ Open **? → About this app** at the bottom of Help for the version, build time 
 
 1. Choose one or more audio files. On desktop you can also drop them onto the file picker.
 2. Press a numbered button to play. Press it again to pause or resume, or press a different button to switch tracks.
-3. Select the magnifying glass in the bottom player. Enter the number or part of the name and choose a match to move to that button. Press the button separately to start playback.
+3. Select the magnifying glass in the bottom player. Enter the number or part of the name and choose a match to move to that button. It stays in view when the current track finishes. Press the button separately to start playback.
 4. Select the pencil icon to edit the button label, range, volume, fades, loop and shortcut. Preview your settings, then choose **Save**.
 5. Drag the handle to reorder a cue, or focus the handle with Tab and press ArrowUp or ArrowDown. After you confirm a deletion, **Undo** remains available briefly.
 6. Adjust Master volume above the buttons. Use the bottom player to seek, pause, resume, fade out or stop. **Stop** returns to the start of the cue.
@@ -199,4 +199,4 @@ Licensed under the [MIT License](LICENSE).
 
 ## Version and licensing
 
-In Help, open **About this app** for the version, UTC build time, full app license and source address. This works even in a saved HTML file with no connection. **Copy version info** copies only public build details. Input and filenames stay out of the clipboard.
+In Help, open **About this app** for the version, UTC build time, full app license and source address, even offline. When the build identifies a source commit, the address points to that revision. **Copy version info** includes the distribution variant and available commit ID. Your input and filenames stay out of the clipboard.

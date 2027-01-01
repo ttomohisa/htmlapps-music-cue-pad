@@ -1,6 +1,6 @@
 # Music Cue Pad Roadmap
 
-Current implementation: **v1.1.0**
+The latest release is **v1.1.0**. The [unreleased changes](CHANGELOG.md#unreleased) cover search position after playback, offline build and license information, and footer visibility on smaller screens.
 
 The authoritative behavior contract is `APP_SPEC.md`. This file is the condensed development sequence.
 
