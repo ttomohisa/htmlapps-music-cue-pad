@@ -439,7 +439,7 @@
     .footer-link:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
     .footer-link svg { width: 15px; height: 15px; }
     /* Keep the desktop footer above the fixed transport at the end of the page. */
-    @media (min-width: 621px) {
+    @media (min-width: 821px) {
       body.player-visible:not(.live-mode) .main { padding-bottom: 32px; }
       body.player-visible footer { padding-bottom: calc(var(--player-actual-height, var(--player-height)) + 32px); }
     }
@@ -675,12 +675,11 @@
       .action-button.primary { min-width: 72px; }
     }
     @media (max-width: 620px) {
-      footer { display: none; }
       :root { --player-height: 164px; }
       .header-actions { gap: 0; margin-right: -10px; }
       .header-actions button { min-width: 44px; min-height: 44px; }
       .page-intro { padding-bottom: 14px; }
-      .local-badge, .brand-meta, .drop-hint { display: none; }
+      .brand-meta, .drop-hint { display: none; }
       .main { padding-top: 17px; }
       .import-panel { padding: 14px; }
       .panel-head { display: block; }
@@ -948,10 +947,11 @@
     [data-bk-about] [data-bk-select]{box-sizing:border-box;width:100%;font-size:14px;line-height:1.5;resize:vertical;padding:8px}
     [data-bk-about] [hidden],[data-bk-footer] [hidden]{display:none!important}
     [data-bk-about] :focus-visible,[data-bk-footer] a:focus-visible{outline:2px solid var(--bk-accent);outline-offset:-2px}
-    @media(max-width:820px){[data-bk-footer]{display:none!important}}
+    @media (max-width: 820px) {
+      [data-bk-footer], .local-badge { display: none; }
+    }
     [data-bk-panel="help"] .dialog-body,[data-bk-panel="help"] .help-body{flex:1 1 auto;min-height:0;overscroll-behavior:contain}
     [data-bk-panel="help"] [data-bk-about] pre{tab-size:2}
-    @media(max-width:820px){.local-badge,.local-processing-badge,.app-overview .privacy-chip,#localBadge,[data-i18n=localBadge]{display:none!important}}
   </style>
 </head>
 <body>
@@ -1328,7 +1328,7 @@
       <ol>
         <li><span data-i18n="helpStep1">「ファイルを選択」で音声をまとめて追加できます。</span> <span class="drop-hint" data-i18n="helpDrop">パソコンではドラッグ＆ドロップも使えます。</span></li>
         <li data-i18n="helpStep2">再生ボタンを押すと曲が流れます。同じボタンで一時停止・再開、別のボタンで曲を切り替えられます。</li>
-        <li data-i18n="helpJump">下部の虫眼鏡から番号や曲名で探せます。候補を選ぶとボタンに移動します。再生中の曲や次の曲は変わりません。</li>
+        <li data-i18n="helpJump">下部の虫眼鏡で番号や曲名を検索し、候補を選ぶと再生ボタンに移動します。再生中の曲や次の曲は変わりません。今の曲が終わっても、移動先のボタンは画面に残ります。</li>
         <li data-i18n="helpStep3">「停止」で曲の開始位置に戻ります。「次を再生」は未選択なら先頭、停止・終了後は次の曲を再生します。自動送りや折り返しはありません。</li>
         <li data-i18n="helpStep4">鉛筆のアイコンから名前や再生区間、音量、フェード、ループ、ショートカットを設定できます。</li>
         <li data-i18n="helpPreview">「原音を試聴」は今の位置から、「設定どおり試聴」は編集中の区間の先頭から再生します。どちらもマスター音量が反映され、再生中の曲は一時停止します。</li>
@@ -1367,7 +1367,7 @@
 Copyright (c) 2026 ttomohisa
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
+of this software and associated documentation files (the &quot;Software&quot;), to deal
 in the Software without restriction, including without limitation the rights
 to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
 copies of the Software, and to permit persons to whom the Software is
@@ -1376,7 +1376,7 @@ furnished to do so, subject to the following conditions:
 The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
 FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
 AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
@@ -1384,9 +1384,9 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre>
         </details>
-        <div data-bk-info data-name="Music Cue Pad" data-version="1.1.0" data-built="2026-12-25 08:23 UTC" data-revision="" data-variant="">
+        <div data-bk-info data-name="Music Cue Pad" data-version="1.1.0" data-built="2027-01-01 03:45 UTC" data-revision="00b1fd2b3a2187567e9db494cd01de82ecb0f04a" data-variant="readable">
           <p class="bk-credit">Copyright (c) 2026 ttomohisa</p>
-          <div class="bk-source"><span data-bk-ja>ソースコード</span><span data-bk-en>Source code</span><a data-bk-source href="https://github.com/ttomohisa/htmlapps-music-cue-pad" rel="noopener noreferrer" target="_blank">https://github.com/ttomohisa/htmlapps-music-cue-pad</a></div>
+          <div class="bk-source"><span data-bk-ja>ソースコード</span><span data-bk-en>Source code</span><a data-bk-source href="https://github.com/ttomohisa/htmlapps-music-cue-pad/tree/00b1fd2b3a2187567e9db494cd01de82ecb0f04a" rel="noopener noreferrer" target="_blank">https://github.com/ttomohisa/htmlapps-music-cue-pad/tree/00b1fd2b3a2187567e9db494cd01de82ecb0f04a</a></div>
           <div class="bk-actions">
             <button type="button" data-bk-copy>
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></svg>
@@ -1406,7 +1406,7 @@ SOFTWARE.</pre>
       'use strict';
 
       const APP_CONFIG = {"$schema":"./schemas/app-config.schema.json","name":"Music Cue Pad","nameJa":"Music Cue Pad","slug":"music-cue-pad","version":"1.1.0","description":"A local cue player that turns multiple audio files into large, easy-to-trigger playback buttons.","descriptionJa":"複数の音声ファイルを大きなボタンからすぐ再生できる、完全ローカル処理のキュープレイヤーです。","defaultLanguage":"auto","repository":{"owner":"ttomohisa","name":"htmlapps-music-cue-pad"},"build":{"output":"dist/index.html","blockRuntimeNetwork":true,"selfExtract":{"enabled":true,"output":"dist/index.self-extract.html"},"sizeBudget":{"readableWarningMb":5,"selfExtractWarningMb":3}}};
-      const BUILD_MANIFEST = {"schemaVersion":2,"builder":"single-html-app-template/1.3","generatedAtUtc":"2026-12-25T08:23:53.2142170Z","app":{"name":"Music Cue Pad","slug":"music-cue-pad","version":"1.1.0"},"dependencies":[]};
+      const BUILD_MANIFEST = {"schemaVersion":2,"builder":"single-html-app-template/1.3","generatedAtUtc":"2027-01-01T03:45:18.3573713Z","app":{"name":"Music Cue Pad","slug":"music-cue-pad","version":"1.1.0"},"dependencies":[]};
       // Asset payloads are Base64 exactly once. The JSON bundle itself is embedded directly.
       const assetBundle = {"schemaVersion":2,"dependencies":{}};
       const blobUrls = new Set();
@@ -1557,7 +1557,7 @@ SOFTWARE.</pre>
           helpStep1: '「ファイルを選択」で音声をまとめて追加できます。',
           helpDrop: 'パソコンではドラッグ＆ドロップも使えます。',
           helpStep2: '再生ボタンを押すと曲が流れます。同じボタンで一時停止・再開、別のボタンで曲を切り替えられます。',
-          helpJump: '下部の虫眼鏡から番号や曲名で探せます。候補を選ぶとボタンに移動します。再生中の曲や次の曲は変わりません。',
+          helpJump: '下部の虫眼鏡で番号や曲名を検索し、候補を選ぶと再生ボタンに移動します。再生中の曲や次の曲は変わりません。今の曲が終わっても、移動先のボタンは画面に残ります。',
           helpStep3: '「停止」で曲の開始位置に戻ります。「次を再生」は未選択なら先頭、停止・終了後は次の曲を再生します。自動送りや折り返しはありません。',
           helpStep4: '鉛筆のアイコンから名前や再生区間、音量、フェード、ループ、ショートカットを設定できます。',
           helpPreview: '「原音を試聴」は今の位置から、「設定どおり試聴」は編集中の区間の先頭から再生します。どちらもマスター音量が反映され、再生中の曲は一時停止します。',
@@ -1626,7 +1626,7 @@ SOFTWARE.</pre>
           helpStep1: 'Use Choose files to add one or more audio files.',
           helpDrop: 'On a computer, you can also drag and drop files.',
           helpStep2: 'Press a button to play. Press it again to pause or resume, or choose another button to switch tracks.',
-          helpJump: 'Use the magnifying glass to find a cue by number or name. Choosing a result takes you to its button without starting it or changing what plays next.',
+          helpJump: 'Use the magnifying glass to find a cue by number or name. Choose a result to jump to its button without changing the current or next track. The button stays in view when playback ends.',
           helpStep3: 'Stop returns to the start of the cue. Play next starts the first cue if none is selected, or the following cue after Stop or Finished. It never advances automatically, wraps or skips an unavailable cue.',
           helpStep4: 'Select the pencil icon to edit the name, range, volume, fades, loop or shortcut.',
           helpPreview: 'Preview source plays from the cursor. Preview settings starts at the beginning of the edited range with your unsaved volume, fades and loop. Both use Master volume and pause the track on the board.',
@@ -3694,6 +3694,9 @@ body{padding-bottom:calc(160px + env(safe-area-inset-bottom))}
         const focusedCard = focusedElement?.closest('.cue-card');
         const focusCueId = focusedCard?.dataset.cueId || '';
         const jumpFocused = focusedElement?.classList.contains('is-jump-target');
+        // Removing a focused jump target can clamp the page to the top after editing.
+        // Keep the current scroll, including any manual scrolling since the jump.
+        const jumpScrollY = jumpFocused ? window.scrollY : null;
         const focusKind = focusedElement?.classList.contains('cue-play') ? 'play' : (focusedElement?.classList.contains('cue-tool-button') ? 'tool' : '');
         const focusLabel = focusKind === 'tool' ? focusedElement.getAttribute('aria-label') || '' : '';
         const hasCues = state.cues.length > 0;
@@ -3785,7 +3788,11 @@ body{padding-bottom:calc(160px + env(safe-area-inset-bottom))}
         if (focusCueId && (focusKind || jumpFocused)) {
           const targetCard = Array.from(cueGrid.querySelectorAll('.cue-card')).find(item => item.dataset.cueId === focusCueId);
           // An ending cue can rebuild the grid while Enter is still held after a jump.
-          if (jumpFocused && targetCard) { focusJumpTarget(targetCard); return; }
+          if (jumpFocused && targetCard) {
+            focusJumpTarget(targetCard);
+            if (window.scrollY !== jumpScrollY) window.scrollTo({ top: jumpScrollY, behavior: 'instant' });
+            return;
+          }
           let target = focusKind === 'play' ? targetCard?.querySelector('.cue-play') : null;
           if (!target && focusKind === 'tool' && targetCard) target = Array.from(targetCard.querySelectorAll('.cue-tool-button')).find(item => item.getAttribute('aria-label') === focusLabel) || null;
           if (target instanceof HTMLElement && !target.disabled && target.isConnected) target.focus({ preventScroll: true });
